@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}LapVerify{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar bg-white border-bottom" aria-label="Main navigation">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">LapVerify</a>
+        </div>
+    </nav>
+    <main class="container py-5">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

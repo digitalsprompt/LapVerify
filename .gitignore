@@ -1,0 +1,16 @@
+# Local virtual environments
+venv/
+.venv/
+
+# Local database and SQLite sidecar files
+*.sqlite3
+*.sqlite3-*
+
+# Local environment files
+.env
+.env.*
+!/.env.example
+
+# Python caches
+__pycache__/
+*.py[cod]
