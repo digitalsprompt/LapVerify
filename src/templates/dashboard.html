@@ -10,4 +10,122 @@
         <dt class="col-sm-3">Application role</dt>
         <dd class="col-sm-9">{{ application_role }}</dd>
     </dl>
+
+    {% for message in messages %}
+        <p class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% if selected_loan %}
+        <section class="border rounded p-3 mb-4" aria-labelledby="loan-detail">
+            <h2 id="loan-detail" class="h4">Loan {{ selected_loan.pk }}</h2>
+            <dl>
+                <dt>Laptop</dt><dd>{{ selected_loan.laptop }}</dd>
+                <dt>Expected return</dt><dd>{{ selected_loan.expected_return_date }}</dd>
+                <dt>Status</dt><dd>{{ selected_loan.get_status_display }}</dd>
+                {% if application_role == 'Staff' %}
+                    <dt>Student</dt><dd>{{ selected_loan.student.get_username }}</dd>
+                {% endif %}
+                {% if selected_loan.closed_at %}
+                    <dt>Closed</dt><dd>{{ selected_loan.closed_at }}</dd>
+                {% endif %}
+            </dl>
+            <a href="{% url 'dashboard' %}">Back to dashboard</a>
+        </section>
+    {% endif %}
+
+    {% if application_role == 'Staff' %}
+        <div class="row g-4 mb-4">
+            <section class="col-12 col-lg-6" aria-labelledby="laptop-form">
+                <div class="border rounded p-3 h-100">
+                    {% if selected_laptop %}
+                        <h2 id="laptop-form" class="h4">Edit laptop</h2>
+                        <p>Current status: {{ selected_laptop.get_status_display }}</p>
+                        <form method="post" action="{% url 'laptop_update' selected_laptop.pk %}">
+                    {% else %}
+                        <h2 id="laptop-form" class="h4">Register a laptop</h2>
+                        <form method="post" action="{% url 'laptop_register' %}">
+                    {% endif %}
+                            {% csrf_token %}
+                            {{ laptop_form.as_p }}
+                            <button type="submit" class="btn btn-primary">
+                                {% if selected_laptop %}Save laptop details{% else %}Register laptop{% endif %}
+                            </button>
+                        </form>
+                        {% if selected_laptop %}
+                            <a class="d-inline-block mt-2" href="{% url 'dashboard' %}">Back to dashboard</a>
+                        {% endif %}
+                </div>
+            </section>
+            <section class="col-12 col-lg-6" aria-labelledby="allocation-form">
+                <div class="border rounded p-3 h-100">
+                    <h2 id="allocation-form" class="h4">Allocate a loan</h2>
+                    <form method="post" action="{% url 'loan_allocate' %}">
+                        {% csrf_token %}
+                        {{ allocation_form.as_p }}
+                        <button type="submit" class="btn btn-primary">Allocate laptop</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <section class="mb-4" aria-labelledby="inventory">
+            <h2 id="inventory" class="h4">Equipment inventory</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th scope="col">Asset tag</th><th scope="col">Laptop</th><th scope="col">Serial number</th><th scope="col">Status</th></tr></thead>
+                    <tbody>
+                        {% for laptop in laptops %}
+                            <tr>
+                                <td><a href="{% url 'laptop_detail' laptop.pk %}">{{ laptop.asset_tag }}</a></td>
+                                <td>{{ laptop.manufacturer }} {{ laptop.model }}</td>
+                                <td>{{ laptop.serial_number|default_if_none:"—" }}</td>
+                                <td>{{ laptop.get_status_display }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4">No laptops registered.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+
+    <section aria-labelledby="loan-records">
+        <h2 id="loan-records" class="h4">{% if application_role == 'Staff' %}Loan records{% else %}My loans{% endif %}</h2>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Loan</th><th scope="col">Laptop</th>
+                        {% if application_role == 'Staff' %}<th scope="col">Student</th>{% endif %}
+                        <th scope="col">Expected return</th><th scope="col">Status</th>
+                        {% if application_role == 'Staff' %}<th scope="col">Actions</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans %}
+                        <tr>
+                            <td><a href="{% url 'loan_detail' loan.pk %}">Loan {{ loan.pk }}</a></td>
+                            <td>{{ loan.laptop }}</td>
+                            {% if application_role == 'Staff' %}<td>{{ loan.student.get_username }}</td>{% endif %}
+                            <td>{{ loan.expected_return_date }}</td>
+                            <td>{{ loan.get_status_display }}</td>
+                            {% if application_role == 'Staff' %}
+                                <td>
+                                    {% if loan.can_cancel %}
+                                        <form method="post" action="{% url 'loan_cancel' loan.pk %}">
+                                            {% csrf_token %}
+                                            <button class="btn btn-outline-danger btn-sm" type="submit">Cancel loan</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="{% if application_role == 'Staff' %}6{% else %}4{% endif %}">No loan records.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}

@@ -1,0 +1,75 @@
+LapVerify Phase 3 403 correction retest — 10 December 2026
+Working directory: src
+Python: 3.13.16
+Command: ../.venv/bin/python -Bu manage.py test -v 2
+
+Found 33 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, loans, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying loans.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_asset_tag_is_required_and_unique_at_database (loans.test_models.DomainModelTests.test_asset_tag_is_required_and_unique_at_database) ... ok
+test_components_are_unique_per_inspection (loans.test_models.DomainModelTests.test_components_are_unique_per_inspection) ... ok
+test_database_allows_only_one_collection_and_one_return_inspection (loans.test_models.DomainModelTests.test_database_allows_only_one_collection_and_one_return_inspection) ... ok
+test_each_unfinished_status_blocks_a_second_unfinished_loan (loans.test_models.DomainModelTests.test_each_unfinished_status_blocks_a_second_unfinished_loan) ... ok
+test_invalid_choices_fail_model_validation_and_database_update (loans.test_models.DomainModelTests.test_invalid_choices_fail_model_validation_and_database_update) ... ok
+test_persists_defaults_and_relationships (loans.test_models.DomainModelTests.test_persists_defaults_and_relationships) ... ok
+test_referenced_records_are_protected_from_deletion (loans.test_models.DomainModelTests.test_referenced_records_are_protected_from_deletion) ... ok
+test_serial_uniqueness_allows_multiple_blank_form_serials (loans.test_models.DomainModelTests.test_serial_uniqueness_allows_multiple_blank_form_serials) ... ok
+test_terminal_loans_allow_a_new_unfinished_loan (loans.test_models.DomainModelTests.test_terminal_loans_allow_a_new_unfinished_loan) ... ok
+test_anonymous_dashboard_access_redirects_to_login (loans.test_security.SecurityTests.test_anonymous_dashboard_access_redirects_to_login) ... ok
+test_both_roles_log_in_and_see_their_dashboard_identity (loans.test_security.SecurityTests.test_both_roles_log_in_and_see_their_dashboard_identity) ... ok
+test_denied_dashboard_renders_safe_error_page_with_logout (loans.test_security.SecurityTests.test_denied_dashboard_renders_safe_error_page_with_logout) ... ok
+test_denied_users_can_log_out_using_csrf_token_from_error_page (loans.test_security.SecurityTests.test_denied_users_can_log_out_using_csrf_token_from_error_page) ... ok
+test_get_logout_is_rejected_without_ending_session (loans.test_security.SecurityTests.test_get_logout_is_rejected_without_ending_session) ... ok
+test_group_configuration_is_idempotent_and_grants_only_staff_read_permissions (loans.test_security.SecurityTests.test_group_configuration_is_idempotent_and_grants_only_staff_read_permissions) ... ok
+test_incorrect_credentials_show_feedback_and_do_not_authenticate (loans.test_security.SecurityTests.test_incorrect_credentials_show_feedback_and_do_not_authenticate) ... ok
+test_lapverify_admin_denies_ineligible_roles_even_with_direct_permission (loans.test_security.SecurityTests.test_lapverify_admin_denies_ineligible_roles_even_with_direct_permission) ... ok
+test_loan_access_requires_ownership_for_students (loans.test_security.SecurityTests.test_loan_access_requires_ownership_for_students) ... ok
+test_login_always_redirects_to_dashboard_regardless_of_next (loans.test_security.SecurityTests.test_login_always_redirects_to_dashboard_regardless_of_next) ... ok
+test_login_requires_csrf (loans.test_security.SecurityTests.test_login_requires_csrf) ... ok
+test_logout_requires_csrf_and_valid_post_ends_session (loans.test_security.SecurityTests.test_logout_requires_csrf_and_valid_post_ends_session) ... ok
+test_missing_or_conflicting_roles_have_no_dashboard_access (loans.test_security.SecurityTests.test_missing_or_conflicting_roles_have_no_dashboard_access) ... ok
+test_password_is_hashed_by_django (loans.test_security.SecurityTests.test_password_is_hashed_by_django) ... ok
+test_staff_admin_domain_access_is_read_only (loans.test_security.SecurityTests.test_staff_admin_domain_access_is_read_only) ... ok
+test_staff_check_uses_application_role_and_requires_active_user (loans.test_security.SecurityTests.test_staff_check_uses_application_role_and_requires_active_user) ... ok
+test_staff_role_does_not_grant_django_admin_access (loans.test_security.SecurityTests.test_staff_role_does_not_grant_django_admin_access) ... ok
+test_homepage_displays_application_description (loans.tests.HomepageTests.test_homepage_displays_application_description) ... ok
+test_homepage_displays_lapverify_navigation (loans.tests.HomepageTests.test_homepage_displays_lapverify_navigation) ... ok
+test_homepage_displays_slogan (loans.tests.HomepageTests.test_homepage_displays_slogan) ... ok
+test_homepage_displays_welcome_message (loans.tests.HomepageTests.test_homepage_displays_welcome_message) ... ok
+test_homepage_links_local_bootstrap_stylesheet (loans.tests.HomepageTests.test_homepage_links_local_bootstrap_stylesheet) ... ok
+test_homepage_returns_http_200 (loans.tests.HomepageTests.test_homepage_returns_http_200) ... ok
+test_homepage_uses_home_and_base_templates (loans.tests.HomepageTests.test_homepage_uses_home_and_base_templates) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 1.263s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+Exit status: 0

@@ -1,6 +1,6 @@
 # LapVerify
 
-LapVerify is the Laptop Equipment Loan and Condition Verification System. The Phase 2 project runs locally with Django 5.2 LTS, SQLite, Django templates and locally hosted Bootstrap CSS.
+LapVerify is the Laptop Equipment Loan and Condition Verification System. It runs locally with Django 5.2 LTS, SQLite, Django templates and locally hosted Bootstrap CSS.
 
 ## Local setup
 
@@ -39,9 +39,20 @@ Keep `DJANGO_DEBUG=true` for local development so Django's development server ca
 ```sh
 cd src
 python manage.py migrate
+python manage.py configure_roles
 python manage.py check
 python manage.py test -v 2
 python manage.py runserver
 ```
 
-Open [LapVerify](http://127.0.0.1:8000/). The full suite should discover seven tests. [Phase 2 testing record](docs/testing/phase-02/testing-record.md)
+Open the public homepage at `http://127.0.0.1:8000/`. The login page is at `/login/` and the protected dashboard is at `/dashboard/`. Configure roles after migration. The command sets Phase 3 permissions on the Student and Staff groups and keeps existing memberships.
+
+The final Phase 3 run passed 33 tests. The remaining Phase 3 browser checks carry into Phase 6. [Phase 3 design](docs/phase-03-design.md) · [Student verification guide](docs/testing/phase-03/manual-verification.md) · [Phase 3 testing record](docs/testing/phase-03/testing-record.md) · [Phase 2 testing record](docs/testing/phase-02/testing-record.md)
+
+## Phase 4 dashboard
+
+Staff can register and edit laptop identifiers and descriptions, check inventory, allocate an available laptop to an active Student, and cancel an eligible pending collection loan. Students can view their own current and historical loans. An expected return date of today is valid. Use the dashboard for operational writes. Django admin domain pages retain their read-only policy.
+
+Forms validate submitted fields and display feedback. Server-side authorisation checks roles and scopes loan queries to the authenticated Student. Database constraints enforce identifier uniqueness and prevent more than one unfinished loan for a laptop. The transactional loan services coordinate laptop and loan statuses and roll back if either write fails.
+
+The student passed all 47 Phase 4 automated tests. The independent Python 3.13 commit review passed 48 tests after adding the duplicate-registration regression. The testing record details the student browser results and the remaining Phase 6 checks. Run it in the disposable test database using the manual guide. [Phase 4 manual guide](docs/testing/phase-04/manual-verification.md) · [Testing record](docs/testing/phase-04/testing-record.md) · [Automated output](docs/testing/phase-04/P4-automated-results.txt)
