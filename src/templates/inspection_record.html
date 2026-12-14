@@ -1,0 +1,13 @@
+<details class="mb-3">
+    <summary>{{ record.get_inspection_type_display }} inspection · {{ record.inspected_at }}</summary>
+    {% if record.notes %}<p class="text-break mb-2">{{ record.notes|linebreaksbr }}</p>{% endif %}
+    <dl class="row mb-1 mt-2">
+        {% for item in record.items.all %}
+            <dt class="col-sm-4">{{ item.get_component_display }}</dt>
+            <dd class="col-sm-8 text-break">
+                {{ item.get_condition_display }}
+                {% if item.observations %}<div class="small">{{ item.observations|linebreaksbr }}</div>{% endif %}
+            </dd>
+        {% endfor %}
+    </dl>
+</details>

@@ -1,0 +1,114 @@
+{% if collection %}
+    {% include 'inspection_record.html' with record=collection %}
+{% endif %}
+{% if returned %}
+    {% include 'inspection_record.html' with record=returned %}
+{% endif %}
+{% if return_unavailable %}
+    <p class="alert alert-warning">Return inspection requires a complete, valid collection record.</p>
+{% endif %}
+{% if inspection_form %}
+    <form class="mb-4" method="post" action="{% url inspection_action selected_loan.pk %}">
+        {% csrf_token %}
+        <h3 class="h5">{% if inspection_action == 'loan_collect' %}Collection{% else %}Return{% endif %} inspection</h3>
+        <p>Choose a tested condition for each component.</p>
+        {{ inspection_form.non_field_errors }}
+        <div class="row g-3 mb-3">
+            {% for label, condition, observations in inspection_form.component_fields %}
+                <div class="col-12 col-md-6">
+                    <fieldset class="border rounded p-3 h-100">
+                        <legend class="h6 float-none w-auto px-1">{{ label }}</legend>
+                        <div class="mb-2">
+                            {{ condition.label_tag }}
+                            {{ condition.errors }}
+                            {{ condition }}
+                        </div>
+                        {{ observations.label_tag }}
+                        {{ observations.errors }}
+                        {{ observations }}
+                    </fieldset>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="mb-3">
+            {{ inspection_form.notes.label_tag }}
+            {{ inspection_form.notes.errors }}
+            {{ inspection_form.notes }}
+        </div>
+        <button type="submit" class="btn btn-primary">Submit {% if inspection_action == 'loan_collect' %}collection{% else %}return{% endif %} inspection</button>
+    </form>
+{% endif %}
+
+{% if comparison_unavailable %}
+    <p class="alert alert-warning">Comparison is unavailable because the inspection records are incomplete or inconsistent.</p>
+{% elif comparison %}
+    <section class="mb-4" aria-labelledby="condition-comparison">
+        <h3 id="condition-comparison" class="h5">Condition comparison</h3>
+        <p>
+            <strong>{{ comparison.changed_count }} changed</strong> and {{ comparison.unchanged_count }} unchanged
+            out of {{ comparison.components|length }} components.
+        </p>
+        {% if comparison.changed_count %}
+            <p>Review the highlighted condition discrepancies before deciding whether the laptop can be reused.</p>
+        {% else %}
+            <p>No condition discrepancies were recorded. Suitability for reuse still requires Staff review.</p>
+        {% endif %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Component</th>
+                        <th scope="col">Collection</th>
+                        <th scope="col">Return</th>
+                        <th scope="col">Comparison</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in comparison.components %}
+                        <tr{% if row.changed %} class="table-warning"{% endif %}>
+                            <th scope="row">{{ row.component_label }}</th>
+                            <td>
+                                {{ row.collection.get_condition_display }}
+                                <div class="small text-break">{{ row.collection.observations|default:"No observations."|linebreaksbr }}</div>
+                            </td>
+                            <td>
+                                {{ row.returned.get_condition_display }}
+                                <div class="small text-break">{{ row.returned.observations|default:"No observations."|linebreaksbr }}</div>
+                            </td>
+                            <td>
+                                {% if row.changed %}<strong>Condition changed</strong>{% else %}Condition unchanged{% endif %}
+                                {% if row.observations_changed %}
+                                    <div class="small">Observations differ. Consider the wording during review.</div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="small">Recorded differences alone establish neither deterioration nor responsibility.</p>
+    </section>
+{% endif %}
+
+{% if review_form %}
+    <form class="mb-4" method="post" action="{% url 'loan_review' selected_loan.pk %}">
+        {% csrf_token %}
+        <h3 class="h5">Final return review</h3>
+        <p>Explain any condition changes or decision to place the laptop in maintenance.</p>
+        {{ review_form.as_p }}
+        <button type="submit" class="btn btn-primary">Complete review and close loan</button>
+    </form>
+{% endif %}
+
+{% if selected_loan.reviewed_at %}
+    <section class="mb-4" aria-labelledby="final-review">
+        <h3 id="final-review" class="h5">Final review</h3>
+        <dl class="mb-2">
+            <dt>Outcome</dt><dd>{{ selected_loan.get_review_outcome_display }}</dd>
+            <dt>Reviewed</dt><dd>{{ selected_loan.reviewed_at }}</dd>
+            {% if selected_loan.review_notes %}
+                <dt>Review notes</dt><dd class="text-break">{{ selected_loan.review_notes|linebreaksbr }}</dd>
+            {% endif %}
+        </dl>
+    </section>
+{% endif %}

@@ -22,6 +22,12 @@
                 <dt>Laptop</dt><dd>{{ selected_loan.laptop }}</dd>
                 <dt>Expected return</dt><dd>{{ selected_loan.expected_return_date }}</dd>
                 <dt>Status</dt><dd>{{ selected_loan.get_status_display }}</dd>
+                {% if selected_loan.collected_at %}
+                    <dt>Collected</dt><dd>{{ selected_loan.collected_at }}</dd>
+                {% endif %}
+                {% if selected_loan.returned_at %}
+                    <dt>Returned</dt><dd>{{ selected_loan.returned_at }}</dd>
+                {% endif %}
                 {% if application_role == 'Staff' %}
                     <dt>Student</dt><dd>{{ selected_loan.student.get_username }}</dd>
                 {% endif %}
@@ -29,6 +35,7 @@
                     <dt>Closed</dt><dd>{{ selected_loan.closed_at }}</dd>
                 {% endif %}
             </dl>
+            {% include 'loan_inspections.html' %}
             <a href="{% url 'dashboard' %}">Back to dashboard</a>
         </section>
     {% endif %}
@@ -51,6 +58,13 @@
                                 {% if selected_laptop %}Save laptop details{% else %}Register laptop{% endif %}
                             </button>
                         </form>
+                        {% if clearance_form %}
+                            <form class="border-top mt-3 pt-3" method="post" action="{% url 'laptop_clear_maintenance' selected_laptop.pk %}">
+                                {% csrf_token %}
+                                <div class="mb-2">{{ clearance_form.confirmed }} {{ clearance_form.confirmed.label_tag }}</div>
+                                <button class="btn btn-outline-primary" type="submit">Clear maintenance</button>
+                            </form>
+                        {% endif %}
                         {% if selected_laptop %}
                             <a class="d-inline-block mt-2" href="{% url 'dashboard' %}">Back to dashboard</a>
                         {% endif %}

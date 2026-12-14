@@ -1,7 +1,9 @@
 from django import forms
 from django.utils import timezone
+from django.utils.datastructures import MultiValueDict
 
-from .models import Laptop
+from .inspections import COMPLETED_CONDITIONS
+from .models import Inspection, InspectionComponent, InspectionItem, Laptop, Loan, ReviewOutcome
 from .services import available_laptops, eligible_students
 
 
@@ -38,3 +40,68 @@ class AllocationForm(forms.Form):
         if value < timezone.localdate():
             raise forms.ValidationError('Enter an expected return date of today or later.')
         return value
+
+
+class LifecycleForm(forms.Form):
+    def clean(self):
+        cleaned = super().clean()
+        allowed_fields = {self.add_prefix(field) for field in self.fields} | {'csrfmiddlewaretoken'}
+        if self.files or self.data.keys() - allowed_fields:
+            raise forms.ValidationError('The submission contains unexpected fields.')
+        if isinstance(self.data, MultiValueDict) and any(len(self.data.getlist(field)) > 1 for field in self.data):
+            raise forms.ValidationError('Submit each field only once.')
+        return cleaned
+
+
+class InspectionForm(LifecycleForm):
+    notes = Inspection._meta.get_field('notes').formfield(
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for component, label in InspectionComponent.choices:
+            self.fields[f'condition_{component}'] = forms.ChoiceField(
+                label='Condition', choices=[('', 'Select condition'), *COMPLETED_CONDITIONS],
+                widget=forms.Select(attrs={'class': 'form-select'}),
+            )
+            self.fields[f'observations_{component}'] = InspectionItem._meta.get_field('observations').formfield(
+                label='Observations', widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            )
+
+    def component_fields(self):
+        return [
+            (label, self[f'condition_{component}'], self[f'observations_{component}'])
+            for component, label in InspectionComponent.choices
+        ]
+
+    def items(self):
+        return [
+            InspectionItem(
+                component=component, condition=self.cleaned_data[f'condition_{component}'],
+                observations=self.cleaned_data[f'observations_{component}'],
+            )
+            for component in InspectionComponent.values
+        ]
+
+
+class ReturnReviewForm(LifecycleForm):
+    outcome = forms.ChoiceField(
+        choices=[('', 'Select outcome'), *ReviewOutcome.choices],
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    notes = Loan._meta.get_field('review_notes').formfield(
+        label='Review notes', widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+    )
+
+
+class MaintenanceClearanceForm(LifecycleForm):
+    confirmed = forms.BooleanField(
+        label='I confirm this laptop is suitable for reuse.',
+        error_messages={'required': 'Confirm that the laptop is suitable for reuse.'},
+    )
+
+    def clean_confirmed(self):
+        if self.data.get(self.add_prefix('confirmed')) != 'on':
+            raise forms.ValidationError(self.fields['confirmed'].error_messages['required'])
+        return self.cleaned_data['confirmed']
