@@ -98,7 +98,9 @@ def render_dashboard(
             allocation_form=allocation_form if allocation_form is not None else AllocationForm(),
         )
         if laptop is not None and maintenance_laptops().filter(pk=laptop.pk).exists():
-            context['clearance_form'] = MaintenanceClearanceForm()
+            context['clearance_form'] = MaintenanceClearanceForm(
+                initial={'expected_updated_at': laptop.updated_at.isoformat()},
+            )
     else:
         loans = loans.filter(student=request.user)
     return render(request, 'dashboard.html', {**context, 'loans': loans})
@@ -230,7 +232,7 @@ def release_maintenance(request, laptop_id):
     form = MaintenanceClearanceForm(request.POST, request.FILES)
     if form.is_valid():
         try:
-            clear_maintenance(actor=request.user, laptop_id=laptop.pk, confirmed=form.cleaned_data['confirmed'])
+            clear_maintenance(actor=request.user, laptop_id=laptop.pk, **form.cleaned_data)
         except LoanOperationError as error:
             messages.error(request, str(error))
         else:

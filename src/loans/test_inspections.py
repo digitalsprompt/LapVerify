@@ -317,8 +317,10 @@ class InspectionLifecycleTests(TestCase):
         items = list(InspectionItem.objects.order_by('pk').values())
         detail = reverse('laptop_detail', args=[self.laptop.pk])
         clearance = reverse('laptop_clear_maintenance', args=[self.laptop.pk])
-        self.assertContains(self.client.get(detail), 'Clear maintenance')
-        self.assertRedirects(self.client.post(clearance, {'confirmed': 'on'}), detail)
+        response = self.client.get(detail)
+        self.assertContains(response, 'Clear maintenance')
+        confirmation = response.context['clearance_form'].initial | {'confirmed': 'on'}
+        self.assertRedirects(self.client.post(clearance, confirmation), detail)
         self.assert_status(LoanStatus.CLOSED, LaptopStatus.AVAILABLE)
         self.assertNotContains(self.client.get(detail), 'Clear maintenance')
         self.assertEqual(type(loan).objects.values().get(pk=loan.pk), original_loan)
@@ -349,14 +351,19 @@ class InspectionLifecycleTests(TestCase):
         for status in (LaptopStatus.RESERVED, LaptopStatus.AVAILABLE, LaptopStatus.UNDER_REVIEW, LaptopStatus.MAINTENANCE):
             Laptop.objects.filter(pk=self.laptop.pk).update(status=status)
             with self.subTest(status=status), self.assertRaises(LoanOperationError):
-                clear_maintenance(actor=self.staff, laptop_id=self.laptop.pk, confirmed=True)
+                clear_maintenance(
+                    actor=self.staff, laptop_id=self.laptop.pk, confirmed=True,
+                    expected_updated_at=self.laptop.updated_at,
+                )
             self.laptop.refresh_from_db()
             self.assertEqual(self.laptop.status, status)
         unused = Laptop.objects.create(
             asset_tag='P5-MAINT', manufacturer='Example', model='Training', status=LaptopStatus.MAINTENANCE,
         )
         with self.assertRaises(LoanOperationError):
-            clear_maintenance(actor=self.staff, laptop_id=unused.pk, confirmed=False)
+            clear_maintenance(
+                actor=self.staff, laptop_id=unused.pk, confirmed=False, expected_updated_at=unused.updated_at,
+            )
         unused.refresh_from_db()
         self.assertEqual(unused.status, LaptopStatus.MAINTENANCE)
 
@@ -366,15 +373,49 @@ class InspectionLifecycleTests(TestCase):
         self.review(ReviewOutcome.MAINTENANCE, 'Inspect before reissue.')
         browser = Client(enforce_csrf_checks=True)
         browser.force_login(self.staff)
-        browser.get(reverse('laptop_detail', args=[self.laptop.pk]))
+        form = browser.get(reverse('laptop_detail', args=[self.laptop.pk])).context['clearance_form']
         token = browser.cookies['csrftoken'].value
         clearance = reverse('laptop_clear_maintenance', args=[self.laptop.pk])
 
-        response = browser.post(clearance, {'confirmed': 'no'}, headers={'X-CSRFToken': token}, follow=True)
+        confirmation = form.initial | {'confirmed': 'no'}
+        response = browser.post(clearance, confirmation, headers={'X-CSRFToken': token}, follow=True)
 
         self.assert_status(LoanStatus.CLOSED, LaptopStatus.MAINTENANCE)
         self.assertContains(response, 'Confirm that the laptop is suitable for reuse.')
         self.assertEqual(self.loan.review_outcome, ReviewOutcome.MAINTENANCE)
+
+    def test_stale_clearance_cannot_release_a_later_maintenance_decision(self):
+        self.collect()
+        self.return_laptop()
+        self.review(ReviewOutcome.MAINTENANCE, 'First maintenance decision.')
+        self.client.force_login(self.staff)
+        detail = reverse('laptop_detail', args=[self.laptop.pk])
+        clearance = reverse('laptop_clear_maintenance', args=[self.laptop.pk])
+        first_form = self.client.get(detail).context['clearance_form'].initial | {'confirmed': 'on'}
+        self.assertContains(self.client.post(clearance, first_form, follow=True), 'Maintenance cleared.')
+
+        second_loan = allocate_loan(
+            actor=self.staff, laptop_id=self.laptop.pk, student_id=self.owner.pk,
+            expected_return_date=timezone.localdate(),
+        )
+        submit_collection(actor=self.owner, loan_id=second_loan.pk, items=checklist())
+        submit_return(actor=self.staff, loan_id=second_loan.pk, items=checklist())
+        review_return(
+            actor=self.staff, loan_id=second_loan.pk,
+            outcome=ReviewOutcome.MAINTENANCE, notes='New maintenance decision.',
+        )
+
+        replay = self.client.post(clearance, first_form, follow=True)
+
+        self.laptop.refresh_from_db()
+        self.assertEqual(self.laptop.status, LaptopStatus.MAINTENANCE)
+        self.assertContains(replay, 'Refresh the laptop details and confirm again.')
+        current_form = self.client.get(detail).context['clearance_form'].initial | {'confirmed': 'on'}
+        self.assertContains(self.client.post(clearance, current_form, follow=True), 'Maintenance cleared.')
+        self.laptop.refresh_from_db()
+        self.assertEqual(self.laptop.status, LaptopStatus.AVAILABLE)
+        second_loan.refresh_from_db()
+        self.assertEqual(second_loan.review_outcome, ReviewOutcome.MAINTENANCE)
 
     @override_settings(DEBUG=False)
     def test_production_error_responses_do_not_disclose_foreign_inspection_data(self):
@@ -432,7 +473,10 @@ class InspectionLifecycleTests(TestCase):
         with self.assertRaises(PermissionDenied):
             review_return(actor=self.owner, loan_id=self.loan.pk, outcome=ReviewOutcome.AVAILABLE)
         with self.assertRaises(PermissionDenied):
-            clear_maintenance(actor=self.owner, laptop_id=self.laptop.pk, confirmed=True)
+            clear_maintenance(
+                actor=self.owner, laptop_id=self.laptop.pk, confirmed=True,
+                expected_updated_at=self.laptop.updated_at,
+            )
 
 
 class ConcurrentInspectionTests(TransactionTestCase):

@@ -61,6 +61,7 @@
                         {% if clearance_form %}
                             <form class="border-top mt-3 pt-3" method="post" action="{% url 'laptop_clear_maintenance' selected_laptop.pk %}">
                                 {% csrf_token %}
+                                {{ clearance_form.expected_updated_at }}
                                 <div class="mb-2">{{ clearance_form.confirmed }} {{ clearance_form.confirmed.label_tag }}</div>
                                 <button class="btn btn-outline-primary" type="submit">Clear maintenance</button>
                             </form>

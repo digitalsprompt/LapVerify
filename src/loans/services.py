@@ -249,17 +249,17 @@ def review_return(*, actor, loan_id, outcome, notes=''):
         raise LoanOperationError('The database could not close the loan. Refresh and try again.') from error
 
 
-def clear_maintenance(*, actor, laptop_id, confirmed):
+def clear_maintenance(*, actor, laptop_id, confirmed, expected_updated_at):
     if not is_lapverify_staff(actor):
         raise PermissionDenied
     if confirmed is not True:
         raise LoanOperationError('Confirm that the laptop is suitable for reuse.')
 
     try:
-        cleared = maintenance_laptops().filter(pk=laptop_id).update(
+        cleared = maintenance_laptops().filter(pk=laptop_id, updated_at=expected_updated_at).update(
             status=LaptopStatus.AVAILABLE, updated_at=timezone.now(),
         )
         if not cleared:
-            raise LoanOperationError('Only a maintenance laptop without an unfinished loan can be cleared.')
+            raise LoanOperationError('The laptop has changed or is ineligible for clearance. Refresh the laptop details and confirm again.')
     except (IntegrityError, OperationalError) as error:
         raise LoanOperationError('The database could not clear maintenance. Refresh and try again.') from error

@@ -96,6 +96,13 @@ class ReturnReviewForm(LifecycleForm):
 
 
 class MaintenanceClearanceForm(LifecycleForm):
+    expected_updated_at = forms.DateTimeField(
+        widget=forms.HiddenInput(),
+        error_messages={
+            'required': 'Refresh the laptop details and confirm again.',
+            'invalid': 'Refresh the laptop details and confirm again.',
+        },
+    )
     confirmed = forms.BooleanField(
         label='I confirm this laptop is suitable for reuse.',
         error_messages={'required': 'Confirm that the laptop is suitable for reuse.'},
