@@ -66,3 +66,7 @@ The Phase 3 direct ORM fixture with an Available laptop and a pending loan was k
 Git exclusions were verified for local environment files, both virtual environments, SQLite databases and sidecars, and Python caches. The tracked example environment file remains available. Tracked and eligible untracked files contained no excluded artifacts or copy of the local Django key. The working tree remains based on `efae5e9`, with unstaged changes and untracked implementation and evidence files. The empty untracked `P4-student-automated-results.txt~` backup sits alongside the student transcript and should stay out of the commit.
 
 Phase 4 is ready for commit review. The automated checks passed and the student results support the verified workflows. The unresolved description observation and remaining manual checks are recorded for Phase 6.
+
+## Phase 6 verification cross-reference
+
+Codex independently verified the edited record surviving the rejected duplicate, stale allocation rejection, restored dropdown entry, cancelled Student history, and the generic debug-off 404. The earlier student screenshot discrepancy remains unresolved. Remaining personal checks are pending for the consolidated session. [Independent testing](../phase-06/testing-record.md) · [Final student guide](../phase-06/final-student-verification.md)

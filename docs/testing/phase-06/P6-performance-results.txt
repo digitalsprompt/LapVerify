@@ -1,0 +1,284 @@
+LapVerify Phase 6 verification — 14 December 2026
+Application commands run from src using the existing .venv.
+
+Method
+- Local file-backed SQLite with default DELETE journal mode and DEBUG=False. Each case starts in a new disposable directory. Fixture creation and login are outside the timed reads.
+- Each HTTP measurement is a synchronous Django test-client request including middleware, database work and template rendering, with no network or browser rendering. Three warmups per measurement, followed by 25 time samples. Pure comparison uses 100 time samples after three warmups.
+- Timing uses perf_counter; p95 is the nearest-rank sample. One independent untimed run per operation uses the database execute wrapper to count statements. An initial instrumentation attempt reported implausible zero SQL for HTTP requests and was discarded.
+- Each competing-write case uses 12 rounds of two independent thread-local connections, with a barrier before the service calls. Round duration includes scheduling and cleanup. Each persisted outcome is asserted.
+- Reproduce from src by extracting the script below into a shell temporary file and running it once per argument with the existing venv. The script seeds its own database. No production capacity or browser render latency is inferred.
+
+$ awk '/^# BEGIN REPRODUCTION SCRIPT$/{copy=1;next} /^# END REPRODUCTION SCRIPT$/{copy=0} copy' ../docs/testing/phase-06/P6-performance-results.txt > /tmp/lapverify-p6-benchmark.py
+$ ../.venv/bin/python -Bu /tmp/lapverify-p6-benchmark.py 30
+$ ../.venv/bin/python -Bu /tmp/lapverify-p6-benchmark.py 150
+$ ../.venv/bin/python -Bu /tmp/lapverify-p6-benchmark.py contention
+
+Configured LapVerify Student and Staff groups.
+Python 3.13.16, Django 5.2.20, SQLite 3.50.4; Darwin 27.2.0, arm64, file-backed SQLite, journal=delete; DEBUG=False
+Dataset: 30 laptops, 15 students, 138 loans (120 closed), 258 inspections, 1290 items; selected owner has 23 loans.
+Staff dashboard: n=25, median=12.820 ms p95=15.359 ms, SQL=7, bytes=96784
+Student dashboard: n=25, median=2.393 ms p95=2.785 ms, SQL=4, bytes=10966
+Student loan and rendered comparison: n=25, median=4.138 ms p95=5.217 ms, SQL=8, bytes=18502
+Staff loan and rendered comparison: n=25, median=14.630 ms p95=17.805 ms, SQL=12, bytes=104404
+Prefetched five-component comparison: n=100, median=0.024 ms p95=0.025 ms, SQL=0
+Configured LapVerify Student and Staff groups.
+Python 3.13.16, Django 5.2.20, SQLite 3.50.4; Darwin 27.2.0, arm64, file-backed SQLite, journal=delete; DEBUG=False
+Dataset: 150 laptops, 75 students, 690 loans (600 closed), 1290 inspections, 6450 items; selected owner has 115 loans.
+Staff dashboard: n=25, median=47.085 ms p95=51.479 ms, SQL=7, bytes=463001
+Student dashboard: n=25, median=6.840 ms p95=7.465 ms, SQL=4, bytes=46734
+Student loan and rendered comparison: n=25, median=8.772 ms p95=10.493 ms, SQL=8, bytes=54270
+Staff loan and rendered comparison: n=25, median=49.828 ms p95=75.563 ms, SQL=12, bytes=470621
+Prefetched five-component comparison: n=100, median=0.024 ms p95=0.026 ms, SQL=0
+Configured LapVerify Student and Staff groups.
+Python 3.13.16, Django 5.2.20, SQLite 3.50.4; Darwin 27.2.0, arm64, file-backed SQLite, journal=delete; DEBUG=False
+allocation: 12 two-connection races; 12 success, 12 rejected (0 reported a database retry); consistent persisted outcomes; median=3.423 ms p95=4.774 ms per round
+collection: 12 two-connection races; 12 success, 12 rejected (0 reported a database retry); consistent persisted outcomes; median=3.779 ms p95=4.306 ms per round
+collection vs cancellation: 12 two-connection races; 12 success, 12 rejected (0 reported a database retry); consistent persisted outcomes; median=4.055 ms p95=4.311 ms per round
+
+Interpretation
+- Staff dashboard reads used seven SQL statements at both sizes; Student dashboard reads used four. Loan detail and comparison used eight as Student and twelve as Staff. This showed no per-row SQL growth on these measured routes. The comparison itself issued zero SQL after prefetching both snapshots.
+- The count does not bound work inside a query, and the Staff dashboard renders all inventory and loan rows. Response bytes and latency grew at the larger dataset.
+- All 36 two-connection rounds produced one success and one guarded rejection. Higher contention and production behaviour remain unmeasured.
+
+# BEGIN REPRODUCTION SCRIPT
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from math import ceil
+from pathlib import Path
+from statistics import median
+from tempfile import TemporaryDirectory
+from threading import Barrier
+from time import perf_counter
+import os
+import platform
+import sqlite3
+import sys
+
+sys.path.insert(0, str(Path.cwd()))
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+import django
+from django.conf import settings
+
+
+def environment(directory):
+    settings.DATABASES["default"]["NAME"] = Path(directory) / "benchmark.sqlite3"
+    settings.DEBUG = False
+    settings.ALLOWED_HOSTS = ["testserver"]
+    django.setup()
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Group
+    from django.core.management import call_command
+    from django.db import connection
+
+    call_command("migrate", verbosity=0, interactive=False)
+    call_command("configure_roles", verbosity=0)
+    staff = get_user_model().objects.create_user(username="benchmark_staff")
+    staff.groups.add(Group.objects.get(name="Staff"))
+    with connection.cursor() as cursor:
+        cursor.execute("PRAGMA journal_mode")
+        journal = cursor.fetchone()[0]
+    print(f"Python {platform.python_version()}, Django {django.get_version()}, SQLite {sqlite3.sqlite_version}; "
+          f"{platform.system()} {platform.release()}, {platform.machine()}, file-backed SQLite, journal={journal}; DEBUG=False")
+    return staff
+
+
+def summarize(times):
+    ordered = sorted(times)
+    return f"median={median(ordered) * 1000:.3f} ms p95={ordered[ceil(0.95 * len(ordered)) - 1] * 1000:.3f} ms"
+
+
+def profile(size, staff):
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Group
+    from django.db import connection
+    from django.test import Client
+    from django.urls import reverse
+    from django.utils import timezone
+    from loans.inspections import compare_conditions
+    from loans.models import Inspection, InspectionComponent, InspectionItem, Laptop, Loan
+
+    user_model = get_user_model()
+    students = user_model.objects.bulk_create([
+        user_model(username=f"benchmark_student_{row:03}") for row in range(size // 2)
+    ])
+    group = Group.objects.get(name="Student")
+    group.user_set.add(*students)
+    laptop_states = ("AVAILABLE", "RESERVED", "ON_LOAN", "UNDER_REVIEW", "MAINTENANCE")
+    laptops = Laptop.objects.bulk_create([
+        Laptop(asset_tag=f"BENCH-{row:03}", manufacturer="Example", model="Training Laptop",
+               status=laptop_states[row % len(laptop_states)])
+        for row in range(size)
+    ])
+    now = timezone.now()
+    loans = []
+    for row, laptop in enumerate(laptops):
+        student = students[0] if row % 6 == 0 else students[1 + row % (len(students) - 1)]
+        for older in range(4, 0, -1):
+            collected = now - timedelta(days=older * 10)
+            review = collected + timedelta(days=2)
+            loans.append(Loan(
+                laptop=laptop, student=student, created_by=staff,
+                expected_return_date=(collected + timedelta(days=3)).date(),
+                status="CLOSED", collected_at=collected, returned_at=review - timedelta(hours=1),
+                reviewed_at=review, closed_at=review, reviewed_by=staff,
+                review_outcome="MAINTENANCE" if older == 1 and laptop.status == "MAINTENANCE" else "AVAILABLE",
+            ))
+        state = {"RESERVED": "PENDING_COLLECTION", "ON_LOAN": "ACTIVE", "UNDER_REVIEW": "AWAITING_RETURN_REVIEW"}.get(
+            laptop.status,
+        )
+        if state:
+            loans.append(Loan(
+                laptop=laptop, student=student, created_by=staff,
+                expected_return_date=(now + timedelta(days=7)).date(), status=state,
+                collected_at=now - timedelta(days=2) if state != "PENDING_COLLECTION" else None,
+                returned_at=now - timedelta(days=1) if state == "AWAITING_RETURN_REVIEW" else None,
+            ))
+    Loan.objects.bulk_create(loans)
+    records = []
+    timestamps = []
+    for loan in loans:
+        if loan.collected_at:
+            records.append(Inspection(loan=loan, inspected_by=loan.student, inspection_type="COLLECTION"))
+            timestamps.append(loan.collected_at)
+        if loan.returned_at:
+            records.append(Inspection(loan=loan, inspected_by=staff, inspection_type="RETURN"))
+            timestamps.append(loan.returned_at)
+    Inspection.objects.bulk_create(records)
+    for record, timestamp in zip(records, timestamps):
+        record.inspected_at = timestamp
+    Inspection.objects.bulk_update(records, ["inspected_at"])
+    items = [
+        InspectionItem(inspection=record, component=component, condition=(
+            "MINOR_DAMAGE" if record.inspection_type == "RETURN" and component == "BODY_HINGES" else "GOOD"
+        ))
+        for record in records for component in InspectionComponent.values
+    ]
+    InspectionItem.objects.bulk_create(items)
+    closed = Loan.objects.filter(student=students[0], status="CLOSED").first()
+    staff_client = Client(enforce_csrf_checks=True)
+    student_client = Client(enforce_csrf_checks=True)
+    staff_client.force_login(staff)
+    student_client.force_login(students[0])
+
+    def retrieve(client, url):
+        response = client.get(url)
+        assert response.status_code == 200
+        return response
+
+    def measure(label, operation, count):
+        for _ in range(3):
+            operation()
+        statements = []
+
+        def count_sql(execute, sql, params, many, context):
+            statements.append(sql)
+            return execute(sql, params, many, context)
+
+        with connection.execute_wrapper(count_sql):
+            response = operation()
+        samples = []
+        for _ in range(count):
+            start = perf_counter()
+            operation()
+            samples.append(perf_counter() - start)
+        body = f", bytes={len(response.content)}" if hasattr(response, "content") else ""
+        assert bool(statements) == hasattr(response, "content")
+        print(f"{label}: n={count}, {summarize(samples)}, SQL={len(statements)}{body}")
+
+    print(f"Dataset: {len(laptops)} laptops, {len(students)} students, {len(loans)} loans "
+          f"({sum(loan.status == 'CLOSED' for loan in loans)} closed), {len(records)} inspections, "
+          f"{len(items)} items; selected owner has {Loan.objects.filter(student=students[0]).count()} loans.")
+    dashboard = reverse("dashboard")
+    detail = reverse("loan_detail", args=[closed.pk])
+    assert b"1 changed" in retrieve(student_client, detail).content
+    measure("Staff dashboard", lambda: retrieve(staff_client, dashboard), 25)
+    measure("Student dashboard", lambda: retrieve(student_client, dashboard), 25)
+    measure("Student loan and rendered comparison", lambda: retrieve(student_client, detail), 25)
+    measure("Staff loan and rendered comparison", lambda: retrieve(staff_client, detail), 25)
+    by_type = {record.inspection_type: record for record in closed.inspections.prefetch_related("items")}
+    comparison = lambda: compare_conditions(closed, by_type["COLLECTION"], by_type["RETURN"])
+    assert (comparison().changed_count, comparison().unchanged_count) == (1, 4)
+    measure("Prefetched five-component comparison", comparison, 100)
+
+
+def contention(staff):
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Group
+    from django.db import connections
+    from django.utils import timezone
+    from loans.models import InspectionComponent, InspectionItem, Laptop, Loan
+    from loans.services import LoanOperationError, allocate_loan, cancel_loan, submit_collection
+
+    student = get_user_model().objects.create_user(username="benchmark_student")
+    student.groups.add(Group.objects.get(name="Student"))
+    results = {case: [] for case in ("allocation", "collection", "collection vs cancellation")}
+    retries = dict.fromkeys(results, 0)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        def race(name, first, second):
+            ready = Barrier(2, timeout=10)
+
+            def compete(operation):
+                try:
+                    ready.wait()
+                    operation()
+                    return "success"
+                except LoanOperationError as error:
+                    return "retry" if "database could not" in str(error) else "rejected"
+                finally:
+                    connections.close_all()
+
+            start = perf_counter()
+            attempts = (pool.submit(compete, first), pool.submit(compete, second))
+            outcomes = [attempt.result() for attempt in attempts]
+            results[name].append(perf_counter() - start)
+            assert outcomes.count("success") == 1, outcomes
+            retries[name] += outcomes.count("retry")
+
+        def allocate(laptop):
+            return allocate_loan(
+                actor=staff, student_id=student.pk, laptop_id=laptop.pk,
+                expected_return_date=timezone.localdate(),
+            )
+
+        def collect(loan):
+            return submit_collection(actor=student, loan_id=loan.pk, items=[
+                InspectionItem(component=component, condition="GOOD") for component in InspectionComponent.values
+            ])
+
+        for row in range(12):
+            laptop = Laptop.objects.create(asset_tag=f"RACE-{row:02}", manufacturer="Example", model="Training Laptop")
+            race("allocation", lambda: allocate(laptop), lambda: allocate(laptop))
+            loan = Loan.objects.get(laptop=laptop)
+            laptop.refresh_from_db()
+            assert (loan.status, laptop.status) == ("PENDING_COLLECTION", "RESERVED")
+            race("collection", lambda: collect(loan), lambda: collect(loan))
+            loan.refresh_from_db()
+            laptop.refresh_from_db()
+            assert (loan.status, laptop.status) == ("ACTIVE", "ON_LOAN")
+            assert loan.inspections.get().items.count() == 5
+            opposing = Laptop.objects.create(asset_tag=f"OPPOSING-{row:02}", manufacturer="Example", model="Training Laptop")
+            pending = allocate(opposing)
+            race("collection vs cancellation", lambda: collect(pending),
+                 lambda: cancel_loan(actor=staff, loan_id=pending.pk))
+            pending.refresh_from_db()
+            opposing.refresh_from_db()
+            if pending.status == "ACTIVE":
+                assert opposing.status == "ON_LOAN" and pending.inspections.get().items.count() == 5
+            else:
+                assert pending.status == "CANCELLED" and opposing.status == "AVAILABLE"
+                assert not pending.inspections.exists()
+    for name, times in results.items():
+        print(f"{name}: {len(times)} two-connection races; {len(times)} success, {len(times)} rejected "
+              f"({retries[name]} reported a database retry); consistent persisted outcomes; {summarize(times)} per round")
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory(prefix="lapverify-p6-benchmark-") as directory:
+        staff = environment(directory)
+        if sys.argv[1] == "contention":
+            contention(staff)
+        else:
+            profile(int(sys.argv[1]), staff)
+# END REPRODUCTION SCRIPT

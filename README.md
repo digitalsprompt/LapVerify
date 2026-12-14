@@ -56,3 +56,15 @@ Staff can register and edit laptop identifiers and descriptions, check inventory
 Forms validate submitted fields and display feedback. Server-side authorisation checks roles and scopes loan queries to the authenticated Student. Database constraints enforce identifier uniqueness and prevent more than one unfinished loan for a laptop. The transactional loan services coordinate laptop and loan statuses and roll back if either write fails.
 
 The student passed all 47 Phase 4 automated tests. The independent Python 3.13 commit review passed 48 tests after adding the duplicate-registration regression. The testing record details the student browser results and the remaining Phase 6 checks. Run it in the disposable test database using the manual guide. [Phase 4 manual guide](docs/testing/phase-04/manual-verification.md) · [Testing record](docs/testing/phase-04/testing-record.md) · [Automated output](docs/testing/phase-04/P4-automated-results.txt)
+
+## Phase 5 condition verification
+
+Students open their own pending loan from the dashboard and complete the five-component collection inspection. Staff records the return, checks the side-by-side comparison, and closes the loan with an explicit **Available** or **Maintenance** outcome. Review notes are required when any recorded condition changes or Staff selects Maintenance. Observation differences are flagged separately.
+
+Collection takes the loan and laptop to **Active** and **On loan**. Return takes them to **Awaiting return review** and **Under review**. Staff can clear Maintenance from the laptop detail after confirming suitability for reuse. Original inspection records and the final review remain visible in loan history.
+
+The student passed all 63 Phase 5 tests. The independent Python 3.13 review passed all 65 tests after adding two regressions. Phase 5 uses the existing schema. Some student browser checks are recorded, and the remaining checks are deferred to the consolidated verification session. [Disposable browser guide](docs/testing/phase-05/manual-verification.md) · [Testing record](docs/testing/phase-05/testing-record.md) · [Automated output](docs/testing/phase-05/P5-automated-results.txt)
+
+## Assessment verification
+
+The Phase 7 suite passed 67 tests on Python 3.13.16. The independent quality review and consolidated student guide capture separate evidence. Use the disposable localhost instance for the personal browser session. Public deployment still requires the production transport, host and cookie settings documented in the security review. [Critical review](docs/review/phase-07/critical-code-review.md) · [Security and quality review](docs/review/phase-07/quality-and-security-review.md) · [Student guide](docs/testing/phase-06/final-student-verification.md)

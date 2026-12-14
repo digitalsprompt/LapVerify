@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, OperationalError
 from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
 from .forms import AllocationForm, InspectionForm, LaptopForm, MaintenanceClearanceForm, ReturnReviewForm
@@ -77,6 +78,7 @@ def inspection_context(loan, role, *, inspection_form=None, review_form=None):
     return context
 
 
+@never_cache
 def render_dashboard(
     request, role, *, laptop=None, laptop_form=None, loan=None, allocation_form=None,
     inspection_form=None, review_form=None,

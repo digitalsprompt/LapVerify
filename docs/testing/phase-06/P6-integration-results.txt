@@ -1,0 +1,34 @@
+LapVerify Phase 6 verification — 14 December 2026
+Application commands run from src using the existing .venv.
+
+Independent HTTP integration, production-style error mode
+Temporary file-backed SQLite, fictional accounts, actual login and CSRF-enforced Django clients.
+Initial harness assertion expected a different wording for the admin warning. It was aligned with the installed Django template before the successful rerun.
+$ ../.venv/bin/python -Bu /tmp/lapverify-p6-integration.py
+Configured LapVerify Student and Staff groups.
+Isolated file-backed SQLite database migrated. DEBUG=False. Django HTTP clients enforce CSRF.
+PASS P3-S01–P3-S07 HTTP — invalid credentials; clean-session redirect; both denied roles see 403 and logout; GET and tokenless logout are rejected; POST logout returns home and dashboard redirects. No-role, conflicting-role and administrator domain reads denied; Student admin redirected.
+PASS P4 HTTP — register/edit and duplicate guard preserved every field; yesterday rejected and today accepted; stale allocation rejected with one loan; cancelled laptop was selectable again; Staff and owning Student could retrieve cancelled history. Foreign loan returned generic 404.
+PASS security — anonymous redirects; missing/conflicting roles 403; other Student read and POST 404; owner Staff-only POSTs 403; write GETs 405; missing CSRF 403. No stored changes or fixture disclosure.
+PASS validation — missing, duplicate and unexpected component fields, invalid and NOT_TESTED conditions, premature return and review. Every rejected request preserved the full domain snapshot.
+PASS A — Registered and allocated; Active/On loan; Awaiting return review/Under review; 0 changed, 5 unchanged; Closed/Available. Both inspection records and their five items stayed accessible and unchanged.
+PASS B — Minor-to-major body damage and missing charger yielded 2 changed, 3 unchanged. Wording difference flagged. Blank notes and negative clearance rejected. Staff closed to Maintenance, then cleared to Available. Original inspections and review were unchanged.
+PASS admin — independently permitted Staff could view all four domain models. Add, edit and delete POSTs returned 403 and preserved the full snapshot.
+PASS atomic rollback — SQLite trigger failed the last laptop write in collection, return and review. Each HTTP path reported failure and restored the complete prior snapshot.
+PASS inconsistent input — incomplete stored return hid the comparison and could not be reviewed.
+PASS constraints — SQLite rejected a second unfinished loan, duplicate inspection type and duplicate component.
+PASS contention — two real authenticated HTTP clients competed at return and review; each stage had one success and one safe rejection. Two original five-item inspections remained.
+PASS P3-S08 persistence — a second Python process reopened SQLite and verified both closed loans, their reviews, both five-item inspections per loan and the cancelled P4 history.
+
+Exit status: 0
+
+Codex-executed headless Chrome checks
+The sandbox blocked the first loopback bind. The approved retry used a fresh disposable SQLite database and Chrome profile on a loopback-only server. The browser parsed rendered DOM forms, used real session cookies and CSRF tokens, and drove real application endpoints.
+$ ../.venv/bin/python -Bu /tmp/lapverify-p6-browser.py
+Configured LapVerify Student and Staff groups.
+PASS Chrome headless: P3 anonymous redirect, both 403 logout flows and four read-only admin model pages; P4 register/edit, duplicate guard, stale allocation, restored selection, Student history and generic foreign 404; P5 rejected early review, foreign collection, NOT_TESTED and replay, plus both complete lifecycles with counts 0/5 and 2/3, notes, and clearance.
+PASS Chrome database check: one cancelled loan with the original edited laptop; both inspection loans CLOSED, both laptops AVAILABLE, historical review outcomes AVAILABLE and MAINTENANCE, two inspections per loan.
+
+Exit status: 0
+
+No credentials, tokens or complete response bodies were retained in this transcript. These are independent results, not student observations.

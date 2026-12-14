@@ -6,7 +6,7 @@ from secrets import token_urlsafe
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Group, Permission
 from django.core.management import call_command
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from .models import InspectionComponent, InspectionType, ItemCondition, Laptop, Loan
@@ -75,6 +75,23 @@ class SecurityTests(TestCase):
     def test_anonymous_dashboard_access_redirects_to_login(self):
         url = reverse('dashboard')
         self.assertRedirects(self.client.get(url), f'{reverse("login")}?next={url}')
+
+    @override_settings(DEBUG=False)
+    def test_private_dashboard_html_is_not_cacheable(self):
+        operations = (
+            (self.student, 'get', reverse('dashboard')),
+            (self.student, 'get', reverse('loan_detail', args=[self.loan.pk])),
+            (self.staff, 'get', reverse('laptop_detail', args=[self.laptop.pk])),
+            (self.staff, 'post', reverse('loan_allocate')),
+        )
+        for actor, method, url in operations:
+            with self.subTest(method=method, url=url):
+                self.client.force_login(actor)
+                response = getattr(self.client, method)(url)
+                self.assertContains(response, self.laptop.asset_tag)
+                directives = {part.strip() for part in response.get('Cache-Control', '').split(',')}
+                self.assertIn('no-store', directives)
+                self.assertIn('private', directives)
 
     def test_missing_or_conflicting_roles_have_no_dashboard_access(self):
         for user in (self.admin_flag_only, self.conflicted):

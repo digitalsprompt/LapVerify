@@ -1,0 +1,385 @@
+LapVerify Phase 6 verification — 14 December 2026
+Application commands run from src using the existing .venv.
+
+Committed application baseline 91c22c9. Existing documentation changes were present.
+$ ../.venv/bin/python -Bu manage.py test -v 2
+Found 65 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, loans, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying loans.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_changed_conditions_require_notes_and_maintenance_clearance_preserves_history (loans.test_inspections.InspectionLifecycleTests.test_changed_conditions_require_notes_and_maintenance_clearance_preserves_history) ... ok
+test_checklist_form_rejects_incomplete_duplicate_invalid_and_forged_fields (loans.test_inspections.InspectionLifecycleTests.test_checklist_form_rejects_incomplete_duplicate_invalid_and_forged_fields) ... ok
+test_clearance_rejects_a_nonaffirmative_checkbox_value (loans.test_inspections.InspectionLifecycleTests.test_clearance_rejects_a_nonaffirmative_checkbox_value) ... ok
+test_clearance_requires_maintenance_no_unfinished_loan_and_confirmation (loans.test_inspections.InspectionLifecycleTests.test_clearance_requires_maintenance_no_unfinished_loan_and_confirmation) ... ok
+test_collection_service_validates_checklist_ownership_and_lifecycle (loans.test_inspections.InspectionLifecycleTests.test_collection_service_validates_checklist_ownership_and_lifecycle) ... ok
+test_comparison_and_review_reject_incomplete_mismatched_or_untested_data (loans.test_inspections.InspectionLifecycleTests.test_comparison_and_review_reject_incomplete_mismatched_or_untested_data) ... ok
+test_comparison_counts_one_and_then_two_changes_with_existing_damage (loans.test_inspections.InspectionLifecycleTests.test_comparison_counts_one_and_then_two_changes_with_existing_damage) ... ok
+test_comparison_matches_components_and_distinguishes_text_from_condition (loans.test_inspections.InspectionLifecycleTests.test_comparison_matches_components_and_distinguishes_text_from_condition) ... ok
+test_inspection_item_write_failure_rolls_back_collection_and_return (loans.test_inspections.InspectionLifecycleTests.test_inspection_item_write_failure_rolls_back_collection_and_return) ... ok
+test_lifecycle_endpoints_enforce_roles_ownership_methods_and_csrf (loans.test_inspections.InspectionLifecycleTests.test_lifecycle_endpoints_enforce_roles_ownership_methods_and_csrf) ... ok
+test_owner_collection_stores_complete_checklist_and_cannot_be_overwritten (loans.test_inspections.InspectionLifecycleTests.test_owner_collection_stores_complete_checklist_and_cannot_be_overwritten) ... ok
+test_production_error_responses_do_not_disclose_foreign_inspection_data (loans.test_inspections.InspectionLifecycleTests.test_production_error_responses_do_not_disclose_foreign_inspection_data) ... ok
+test_return_requires_complete_collection_and_consistent_state (loans.test_inspections.InspectionLifecycleTests.test_return_requires_complete_collection_and_consistent_state) ... ok
+test_review_rejects_unknown_outcomes_requires_maintenance_notes_and_rolls_back (loans.test_inspections.InspectionLifecycleTests.test_review_rejects_unknown_outcomes_requires_maintenance_notes_and_rolls_back) ... ok
+test_staff_return_preserves_collection_and_waits_for_review (loans.test_inspections.InspectionLifecycleTests.test_staff_return_preserves_collection_and_waits_for_review) ... ok
+test_staff_review_closes_unchanged_loan_and_releases_laptop (loans.test_inspections.InspectionLifecycleTests.test_staff_review_closes_unchanged_loan_and_releases_laptop) ... ok
+test_allocation_accepts_today_records_actor_ignores_tampering_and_rejects_repeat (loans.test_management.ManagementTests.test_allocation_accepts_today_records_actor_ignores_tampering_and_rejects_repeat) ... ok
+test_allocation_form_rejects_invalid_choices_and_dates (loans.test_management.ManagementTests.test_allocation_form_rejects_invalid_choices_and_dates) ... ok
+test_cancellation_rejects_invalid_states_inspections_and_unknown_ids (loans.test_management.ManagementTests.test_cancellation_rejects_invalid_states_inspections_and_unknown_ids) ... ok
+test_failed_laptop_release_rolls_back_cancellation (loans.test_management.ManagementTests.test_failed_laptop_release_rolls_back_cancellation) ... ok
+test_failed_loan_insert_rolls_back_laptop_claim (loans.test_management.ManagementTests.test_failed_loan_insert_rolls_back_laptop_claim) ... ok
+test_laptop_update_can_keep_existing_identifiers_and_rejects_unknown_record (loans.test_management.ManagementTests.test_laptop_update_can_keep_existing_identifiers_and_rejects_unknown_record) ... ok
+test_laptop_validation_rejects_duplicates_missing_whitespace_and_overlong_fields (loans.test_management.ManagementTests.test_laptop_validation_rejects_duplicates_missing_whitespace_and_overlong_fields) ... ok
+test_protected_operations_require_staff_csrf_and_post (loans.test_management.ManagementTests.test_protected_operations_require_staff_csrf_and_post) ... ok
+test_rejected_duplicate_registration_preserves_updated_laptop (loans.test_management.ManagementTests.test_rejected_duplicate_registration_preserves_updated_laptop) ... ok
+test_service_revalidates_student_date_and_laptop_without_form (loans.test_management.ManagementTests.test_service_revalidates_student_date_and_laptop_without_form) ... ok
+test_staff_cancels_pending_loan_once_and_preserves_history (loans.test_management.ManagementTests.test_staff_cancels_pending_loan_once_and_preserves_history) ... ok
+test_staff_registers_views_and_updates_laptop_without_editing_status (loans.test_management.ManagementTests.test_staff_registers_views_and_updates_laptop_without_editing_status) ... ok
+test_student_sees_only_own_loans_and_direct_access_is_scoped (loans.test_management.ManagementTests.test_student_sees_only_own_loans_and_direct_access_is_scoped) ... ok
+test_unavailable_and_inconsistently_available_laptops_are_rejected (loans.test_management.ManagementTests.test_unavailable_and_inconsistently_available_laptops_are_rejected) ... ok
+test_asset_tag_is_required_and_unique_at_database (loans.test_models.DomainModelTests.test_asset_tag_is_required_and_unique_at_database) ... ok
+test_components_are_unique_per_inspection (loans.test_models.DomainModelTests.test_components_are_unique_per_inspection) ... ok
+test_database_allows_only_one_collection_and_one_return_inspection (loans.test_models.DomainModelTests.test_database_allows_only_one_collection_and_one_return_inspection) ... ok
+test_each_unfinished_status_blocks_a_second_unfinished_loan (loans.test_models.DomainModelTests.test_each_unfinished_status_blocks_a_second_unfinished_loan) ... ok
+test_invalid_choices_fail_model_validation_and_database_update (loans.test_models.DomainModelTests.test_invalid_choices_fail_model_validation_and_database_update) ... ok
+test_persists_defaults_and_relationships (loans.test_models.DomainModelTests.test_persists_defaults_and_relationships) ... ok
+test_referenced_records_are_protected_from_deletion (loans.test_models.DomainModelTests.test_referenced_records_are_protected_from_deletion) ... ok
+test_serial_uniqueness_allows_multiple_blank_form_serials (loans.test_models.DomainModelTests.test_serial_uniqueness_allows_multiple_blank_form_serials) ... ok
+test_terminal_loans_allow_a_new_unfinished_loan (loans.test_models.DomainModelTests.test_terminal_loans_allow_a_new_unfinished_loan) ... ok
+test_anonymous_dashboard_access_redirects_to_login (loans.test_security.SecurityTests.test_anonymous_dashboard_access_redirects_to_login) ... ok
+test_both_roles_log_in_and_see_their_dashboard_identity (loans.test_security.SecurityTests.test_both_roles_log_in_and_see_their_dashboard_identity) ... ok
+test_denied_dashboard_renders_safe_error_page_with_logout (loans.test_security.SecurityTests.test_denied_dashboard_renders_safe_error_page_with_logout) ... ok
+test_denied_users_can_log_out_using_csrf_token_from_error_page (loans.test_security.SecurityTests.test_denied_users_can_log_out_using_csrf_token_from_error_page) ... ok
+test_get_logout_is_rejected_without_ending_session (loans.test_security.SecurityTests.test_get_logout_is_rejected_without_ending_session) ... ok
+test_group_configuration_is_idempotent_and_grants_only_staff_read_permissions (loans.test_security.SecurityTests.test_group_configuration_is_idempotent_and_grants_only_staff_read_permissions) ... ok
+test_incorrect_credentials_show_feedback_and_do_not_authenticate (loans.test_security.SecurityTests.test_incorrect_credentials_show_feedback_and_do_not_authenticate) ... ok
+test_lapverify_admin_denies_ineligible_roles_even_with_direct_permission (loans.test_security.SecurityTests.test_lapverify_admin_denies_ineligible_roles_even_with_direct_permission) ... ok
+test_loan_access_requires_ownership_for_students (loans.test_security.SecurityTests.test_loan_access_requires_ownership_for_students) ... ok
+test_login_always_redirects_to_dashboard_regardless_of_next (loans.test_security.SecurityTests.test_login_always_redirects_to_dashboard_regardless_of_next) ... ok
+test_login_requires_csrf (loans.test_security.SecurityTests.test_login_requires_csrf) ... ok
+test_logout_requires_csrf_and_valid_post_ends_session (loans.test_security.SecurityTests.test_logout_requires_csrf_and_valid_post_ends_session) ... ok
+test_missing_or_conflicting_roles_have_no_dashboard_access (loans.test_security.SecurityTests.test_missing_or_conflicting_roles_have_no_dashboard_access) ... ok
+test_password_is_hashed_by_django (loans.test_security.SecurityTests.test_password_is_hashed_by_django) ... ok
+test_staff_admin_domain_access_is_read_only (loans.test_security.SecurityTests.test_staff_admin_domain_access_is_read_only) ... ok
+test_staff_check_uses_application_role_and_requires_active_user (loans.test_security.SecurityTests.test_staff_check_uses_application_role_and_requires_active_user) ... ok
+test_staff_role_does_not_grant_django_admin_access (loans.test_security.SecurityTests.test_staff_role_does_not_grant_django_admin_access) ... ok
+test_homepage_displays_application_description (loans.tests.HomepageTests.test_homepage_displays_application_description) ... ok
+test_homepage_displays_lapverify_navigation (loans.tests.HomepageTests.test_homepage_displays_lapverify_navigation) ... ok
+test_homepage_displays_slogan (loans.tests.HomepageTests.test_homepage_displays_slogan) ... ok
+test_homepage_displays_welcome_message (loans.tests.HomepageTests.test_homepage_displays_welcome_message) ... ok
+test_homepage_links_local_bootstrap_stylesheet (loans.tests.HomepageTests.test_homepage_links_local_bootstrap_stylesheet) ... ok
+test_homepage_returns_http_200 (loans.tests.HomepageTests.test_homepage_returns_http_200) ... ok
+test_homepage_uses_home_and_base_templates (loans.tests.HomepageTests.test_homepage_uses_home_and_base_templates) ... ok
+test_competing_collections_leave_one_complete_record (loans.test_inspections.ConcurrentInspectionTests.test_competing_collections_leave_one_complete_record) ... ok
+test_competing_requests_leave_one_loan_and_one_reserved_laptop (loans.test_management.ConcurrentAllocationTests.test_competing_requests_leave_one_loan_and_one_reserved_laptop) ... ok
+
+----------------------------------------------------------------------
+Ran 65 tests in 1.902s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+Exit status: 0
+
+Stale maintenance form regression before correction
+$ ../.venv/bin/python -Bu manage.py test loans.test_inspections.InspectionLifecycleTests.test_stale_clearance_cannot_release_a_later_maintenance_decision -v 2
+Found 1 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, loans, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying loans.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_stale_clearance_cannot_release_a_later_maintenance_decision (loans.test_inspections.InspectionLifecycleTests.test_stale_clearance_cannot_release_a_later_maintenance_decision) ... FAIL
+
+======================================================================
+FAIL: test_stale_clearance_cannot_release_a_later_maintenance_decision (loans.test_inspections.InspectionLifecycleTests.test_stale_clearance_cannot_release_a_later_maintenance_decision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/oluwafemiarokoola/LapVerify/src/loans/test_inspections.py", line 403, in test_stale_clearance_cannot_release_a_later_maintenance_decision
+    self.assertEqual(self.laptop.status, LaptopStatus.MAINTENANCE)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'AVAILABLE' != LaptopStatus.MAINTENANCE
+
+----------------------------------------------------------------------
+Ran 1 test in 0.055s
+
+FAILED (failures=1)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+Exit status: 1
+
+Phase 5 and Phase 6 inspection regressions after correction
+$ ../.venv/bin/python -Bu manage.py test loans.test_inspections -v 2
+Found 18 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, loans, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying loans.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_changed_conditions_require_notes_and_maintenance_clearance_preserves_history (loans.test_inspections.InspectionLifecycleTests.test_changed_conditions_require_notes_and_maintenance_clearance_preserves_history) ... ok
+test_checklist_form_rejects_incomplete_duplicate_invalid_and_forged_fields (loans.test_inspections.InspectionLifecycleTests.test_checklist_form_rejects_incomplete_duplicate_invalid_and_forged_fields) ... ok
+test_clearance_rejects_a_nonaffirmative_checkbox_value (loans.test_inspections.InspectionLifecycleTests.test_clearance_rejects_a_nonaffirmative_checkbox_value) ... ok
+test_clearance_requires_maintenance_no_unfinished_loan_and_confirmation (loans.test_inspections.InspectionLifecycleTests.test_clearance_requires_maintenance_no_unfinished_loan_and_confirmation) ... ok
+test_collection_service_validates_checklist_ownership_and_lifecycle (loans.test_inspections.InspectionLifecycleTests.test_collection_service_validates_checklist_ownership_and_lifecycle) ... ok
+test_comparison_and_review_reject_incomplete_mismatched_or_untested_data (loans.test_inspections.InspectionLifecycleTests.test_comparison_and_review_reject_incomplete_mismatched_or_untested_data) ... ok
+test_comparison_counts_one_and_then_two_changes_with_existing_damage (loans.test_inspections.InspectionLifecycleTests.test_comparison_counts_one_and_then_two_changes_with_existing_damage) ... ok
+test_comparison_matches_components_and_distinguishes_text_from_condition (loans.test_inspections.InspectionLifecycleTests.test_comparison_matches_components_and_distinguishes_text_from_condition) ... ok
+test_inspection_item_write_failure_rolls_back_collection_and_return (loans.test_inspections.InspectionLifecycleTests.test_inspection_item_write_failure_rolls_back_collection_and_return) ... ok
+test_lifecycle_endpoints_enforce_roles_ownership_methods_and_csrf (loans.test_inspections.InspectionLifecycleTests.test_lifecycle_endpoints_enforce_roles_ownership_methods_and_csrf) ... ok
+test_owner_collection_stores_complete_checklist_and_cannot_be_overwritten (loans.test_inspections.InspectionLifecycleTests.test_owner_collection_stores_complete_checklist_and_cannot_be_overwritten) ... ok
+test_production_error_responses_do_not_disclose_foreign_inspection_data (loans.test_inspections.InspectionLifecycleTests.test_production_error_responses_do_not_disclose_foreign_inspection_data) ... ok
+test_return_requires_complete_collection_and_consistent_state (loans.test_inspections.InspectionLifecycleTests.test_return_requires_complete_collection_and_consistent_state) ... ok
+test_review_rejects_unknown_outcomes_requires_maintenance_notes_and_rolls_back (loans.test_inspections.InspectionLifecycleTests.test_review_rejects_unknown_outcomes_requires_maintenance_notes_and_rolls_back) ... ok
+test_staff_return_preserves_collection_and_waits_for_review (loans.test_inspections.InspectionLifecycleTests.test_staff_return_preserves_collection_and_waits_for_review) ... ok
+test_staff_review_closes_unchanged_loan_and_releases_laptop (loans.test_inspections.InspectionLifecycleTests.test_staff_review_closes_unchanged_loan_and_releases_laptop) ... ok
+test_stale_clearance_cannot_release_a_later_maintenance_decision (loans.test_inspections.InspectionLifecycleTests.test_stale_clearance_cannot_release_a_later_maintenance_decision) ... ok
+test_competing_collections_leave_one_complete_record (loans.test_inspections.ConcurrentInspectionTests.test_competing_collections_leave_one_complete_record) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.408s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+Exit status: 0
+
+Final suite, dependency, schema and deployment-setting diagnostics
+asgiref==3.13.0
+Django==5.2.20
+python-dotenv==1.2.4
+sqlparse==0.6.1
+Four installed packages matched requirements.txt.
+
+$ ../.venv/bin/python --version
+Python 3.13.16
+
+Exit status: 0
+
+$ ../.venv/bin/python -m pip check
+WARNING: The directory '/Users/oluwafemiarokoola/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+No broken requirements found.
+
+Exit status: 0
+
+$ ../.venv/bin/python -Bu manage.py test -v 2
+Found 66 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, loans, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying loans.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_changed_conditions_require_notes_and_maintenance_clearance_preserves_history (loans.test_inspections.InspectionLifecycleTests.test_changed_conditions_require_notes_and_maintenance_clearance_preserves_history) ... ok
+test_checklist_form_rejects_incomplete_duplicate_invalid_and_forged_fields (loans.test_inspections.InspectionLifecycleTests.test_checklist_form_rejects_incomplete_duplicate_invalid_and_forged_fields) ... ok
+test_clearance_rejects_a_nonaffirmative_checkbox_value (loans.test_inspections.InspectionLifecycleTests.test_clearance_rejects_a_nonaffirmative_checkbox_value) ... ok
+test_clearance_requires_maintenance_no_unfinished_loan_and_confirmation (loans.test_inspections.InspectionLifecycleTests.test_clearance_requires_maintenance_no_unfinished_loan_and_confirmation) ... ok
+test_collection_service_validates_checklist_ownership_and_lifecycle (loans.test_inspections.InspectionLifecycleTests.test_collection_service_validates_checklist_ownership_and_lifecycle) ... ok
+test_comparison_and_review_reject_incomplete_mismatched_or_untested_data (loans.test_inspections.InspectionLifecycleTests.test_comparison_and_review_reject_incomplete_mismatched_or_untested_data) ... ok
+test_comparison_counts_one_and_then_two_changes_with_existing_damage (loans.test_inspections.InspectionLifecycleTests.test_comparison_counts_one_and_then_two_changes_with_existing_damage) ... ok
+test_comparison_matches_components_and_distinguishes_text_from_condition (loans.test_inspections.InspectionLifecycleTests.test_comparison_matches_components_and_distinguishes_text_from_condition) ... ok
+test_inspection_item_write_failure_rolls_back_collection_and_return (loans.test_inspections.InspectionLifecycleTests.test_inspection_item_write_failure_rolls_back_collection_and_return) ... ok
+test_lifecycle_endpoints_enforce_roles_ownership_methods_and_csrf (loans.test_inspections.InspectionLifecycleTests.test_lifecycle_endpoints_enforce_roles_ownership_methods_and_csrf) ... ok
+test_owner_collection_stores_complete_checklist_and_cannot_be_overwritten (loans.test_inspections.InspectionLifecycleTests.test_owner_collection_stores_complete_checklist_and_cannot_be_overwritten) ... ok
+test_production_error_responses_do_not_disclose_foreign_inspection_data (loans.test_inspections.InspectionLifecycleTests.test_production_error_responses_do_not_disclose_foreign_inspection_data) ... ok
+test_return_requires_complete_collection_and_consistent_state (loans.test_inspections.InspectionLifecycleTests.test_return_requires_complete_collection_and_consistent_state) ... ok
+test_review_rejects_unknown_outcomes_requires_maintenance_notes_and_rolls_back (loans.test_inspections.InspectionLifecycleTests.test_review_rejects_unknown_outcomes_requires_maintenance_notes_and_rolls_back) ... ok
+test_staff_return_preserves_collection_and_waits_for_review (loans.test_inspections.InspectionLifecycleTests.test_staff_return_preserves_collection_and_waits_for_review) ... ok
+test_staff_review_closes_unchanged_loan_and_releases_laptop (loans.test_inspections.InspectionLifecycleTests.test_staff_review_closes_unchanged_loan_and_releases_laptop) ... ok
+test_stale_clearance_cannot_release_a_later_maintenance_decision (loans.test_inspections.InspectionLifecycleTests.test_stale_clearance_cannot_release_a_later_maintenance_decision) ... ok
+test_allocation_accepts_today_records_actor_ignores_tampering_and_rejects_repeat (loans.test_management.ManagementTests.test_allocation_accepts_today_records_actor_ignores_tampering_and_rejects_repeat) ... ok
+test_allocation_form_rejects_invalid_choices_and_dates (loans.test_management.ManagementTests.test_allocation_form_rejects_invalid_choices_and_dates) ... ok
+test_cancellation_rejects_invalid_states_inspections_and_unknown_ids (loans.test_management.ManagementTests.test_cancellation_rejects_invalid_states_inspections_and_unknown_ids) ... ok
+test_failed_laptop_release_rolls_back_cancellation (loans.test_management.ManagementTests.test_failed_laptop_release_rolls_back_cancellation) ... ok
+test_failed_loan_insert_rolls_back_laptop_claim (loans.test_management.ManagementTests.test_failed_loan_insert_rolls_back_laptop_claim) ... ok
+test_laptop_update_can_keep_existing_identifiers_and_rejects_unknown_record (loans.test_management.ManagementTests.test_laptop_update_can_keep_existing_identifiers_and_rejects_unknown_record) ... ok
+test_laptop_validation_rejects_duplicates_missing_whitespace_and_overlong_fields (loans.test_management.ManagementTests.test_laptop_validation_rejects_duplicates_missing_whitespace_and_overlong_fields) ... ok
+test_protected_operations_require_staff_csrf_and_post (loans.test_management.ManagementTests.test_protected_operations_require_staff_csrf_and_post) ... ok
+test_rejected_duplicate_registration_preserves_updated_laptop (loans.test_management.ManagementTests.test_rejected_duplicate_registration_preserves_updated_laptop) ... ok
+test_service_revalidates_student_date_and_laptop_without_form (loans.test_management.ManagementTests.test_service_revalidates_student_date_and_laptop_without_form) ... ok
+test_staff_cancels_pending_loan_once_and_preserves_history (loans.test_management.ManagementTests.test_staff_cancels_pending_loan_once_and_preserves_history) ... ok
+test_staff_registers_views_and_updates_laptop_without_editing_status (loans.test_management.ManagementTests.test_staff_registers_views_and_updates_laptop_without_editing_status) ... ok
+test_student_sees_only_own_loans_and_direct_access_is_scoped (loans.test_management.ManagementTests.test_student_sees_only_own_loans_and_direct_access_is_scoped) ... ok
+test_unavailable_and_inconsistently_available_laptops_are_rejected (loans.test_management.ManagementTests.test_unavailable_and_inconsistently_available_laptops_are_rejected) ... ok
+test_asset_tag_is_required_and_unique_at_database (loans.test_models.DomainModelTests.test_asset_tag_is_required_and_unique_at_database) ... ok
+test_components_are_unique_per_inspection (loans.test_models.DomainModelTests.test_components_are_unique_per_inspection) ... ok
+test_database_allows_only_one_collection_and_one_return_inspection (loans.test_models.DomainModelTests.test_database_allows_only_one_collection_and_one_return_inspection) ... ok
+test_each_unfinished_status_blocks_a_second_unfinished_loan (loans.test_models.DomainModelTests.test_each_unfinished_status_blocks_a_second_unfinished_loan) ... ok
+test_invalid_choices_fail_model_validation_and_database_update (loans.test_models.DomainModelTests.test_invalid_choices_fail_model_validation_and_database_update) ... ok
+test_persists_defaults_and_relationships (loans.test_models.DomainModelTests.test_persists_defaults_and_relationships) ... ok
+test_referenced_records_are_protected_from_deletion (loans.test_models.DomainModelTests.test_referenced_records_are_protected_from_deletion) ... ok
+test_serial_uniqueness_allows_multiple_blank_form_serials (loans.test_models.DomainModelTests.test_serial_uniqueness_allows_multiple_blank_form_serials) ... ok
+test_terminal_loans_allow_a_new_unfinished_loan (loans.test_models.DomainModelTests.test_terminal_loans_allow_a_new_unfinished_loan) ... ok
+test_anonymous_dashboard_access_redirects_to_login (loans.test_security.SecurityTests.test_anonymous_dashboard_access_redirects_to_login) ... ok
+test_both_roles_log_in_and_see_their_dashboard_identity (loans.test_security.SecurityTests.test_both_roles_log_in_and_see_their_dashboard_identity) ... ok
+test_denied_dashboard_renders_safe_error_page_with_logout (loans.test_security.SecurityTests.test_denied_dashboard_renders_safe_error_page_with_logout) ... ok
+test_denied_users_can_log_out_using_csrf_token_from_error_page (loans.test_security.SecurityTests.test_denied_users_can_log_out_using_csrf_token_from_error_page) ... ok
+test_get_logout_is_rejected_without_ending_session (loans.test_security.SecurityTests.test_get_logout_is_rejected_without_ending_session) ... ok
+test_group_configuration_is_idempotent_and_grants_only_staff_read_permissions (loans.test_security.SecurityTests.test_group_configuration_is_idempotent_and_grants_only_staff_read_permissions) ... ok
+test_incorrect_credentials_show_feedback_and_do_not_authenticate (loans.test_security.SecurityTests.test_incorrect_credentials_show_feedback_and_do_not_authenticate) ... ok
+test_lapverify_admin_denies_ineligible_roles_even_with_direct_permission (loans.test_security.SecurityTests.test_lapverify_admin_denies_ineligible_roles_even_with_direct_permission) ... ok
+test_loan_access_requires_ownership_for_students (loans.test_security.SecurityTests.test_loan_access_requires_ownership_for_students) ... ok
+test_login_always_redirects_to_dashboard_regardless_of_next (loans.test_security.SecurityTests.test_login_always_redirects_to_dashboard_regardless_of_next) ... ok
+test_login_requires_csrf (loans.test_security.SecurityTests.test_login_requires_csrf) ... ok
+test_logout_requires_csrf_and_valid_post_ends_session (loans.test_security.SecurityTests.test_logout_requires_csrf_and_valid_post_ends_session) ... ok
+test_missing_or_conflicting_roles_have_no_dashboard_access (loans.test_security.SecurityTests.test_missing_or_conflicting_roles_have_no_dashboard_access) ... ok
+test_password_is_hashed_by_django (loans.test_security.SecurityTests.test_password_is_hashed_by_django) ... ok
+test_staff_admin_domain_access_is_read_only (loans.test_security.SecurityTests.test_staff_admin_domain_access_is_read_only) ... ok
+test_staff_check_uses_application_role_and_requires_active_user (loans.test_security.SecurityTests.test_staff_check_uses_application_role_and_requires_active_user) ... ok
+test_staff_role_does_not_grant_django_admin_access (loans.test_security.SecurityTests.test_staff_role_does_not_grant_django_admin_access) ... ok
+test_homepage_displays_application_description (loans.tests.HomepageTests.test_homepage_displays_application_description) ... ok
+test_homepage_displays_lapverify_navigation (loans.tests.HomepageTests.test_homepage_displays_lapverify_navigation) ... ok
+test_homepage_displays_slogan (loans.tests.HomepageTests.test_homepage_displays_slogan) ... ok
+test_homepage_displays_welcome_message (loans.tests.HomepageTests.test_homepage_displays_welcome_message) ... ok
+test_homepage_links_local_bootstrap_stylesheet (loans.tests.HomepageTests.test_homepage_links_local_bootstrap_stylesheet) ... ok
+test_homepage_returns_http_200 (loans.tests.HomepageTests.test_homepage_returns_http_200) ... ok
+test_homepage_uses_home_and_base_templates (loans.tests.HomepageTests.test_homepage_uses_home_and_base_templates) ... ok
+test_competing_collections_leave_one_complete_record (loans.test_inspections.ConcurrentInspectionTests.test_competing_collections_leave_one_complete_record) ... ok
+test_competing_requests_leave_one_loan_and_one_reserved_laptop (loans.test_management.ConcurrentAllocationTests.test_competing_requests_leave_one_loan_and_one_reserved_laptop) ... ok
+
+----------------------------------------------------------------------
+Ran 66 tests in 1.936s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+Exit status: 0
+
+$ ../.venv/bin/python -Bu manage.py check
+System check identified no issues (0 silenced).
+
+Exit status: 0
+
+$ ../.venv/bin/python -Bu manage.py makemigrations --check --dry-run
+No changes detected
+
+Exit status: 0
+
+$ ../.venv/bin/python -Bu manage.py migrate --check
+
+Exit status: 0
+
+$ ../.venv/bin/python -Bu manage.py showmigrations loans
+loans
+ [X] 0001_initial
+
+Exit status: 0
+
+$ DJANGO_DEBUG=false ../.venv/bin/python -Bu manage.py check --deploy
+System check identified some issues:
+
+WARNINGS:
+?: (security.W004) You have not set a value for the SECURE_HSTS_SECONDS setting. If your entire site is served only over SSL, you may want to consider setting a value and enabling HTTP Strict Transport Security. Be sure to read the documentation first; enabling HSTS carelessly can cause serious, irreversible problems.
+?: (security.W008) Your SECURE_SSL_REDIRECT setting is not set to True. Unless your site should be available over both SSL and non-SSL connections, you may want to either set this setting True or configure a load balancer or reverse-proxy server to redirect all connections to HTTPS.
+?: (security.W012) SESSION_COOKIE_SECURE is not set to True. Using a secure-only session cookie makes it more difficult for network traffic sniffers to hijack user sessions.
+?: (security.W016) You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.
+?: (security.W020) ALLOWED_HOSTS must not be empty in deployment.
+
+System check identified 5 issues (0 silenced).
+
+Exit status: 0
+
+
+Git exclusions checked from repository root
+.gitignore:10:.env	.env
+.gitignore:11:.env.*	.env.local
+.gitignore:3:.venv/	.venv/bin/python
+.gitignore:2:venv/	venv/bin/python
+.gitignore:6:*.sqlite3	src/db.sqlite3
+.gitignore:7:*.sqlite3-*	src/db.sqlite3-journal
+.gitignore:7:*.sqlite3-*	src/db.sqlite3-shm
+.gitignore:7:*.sqlite3-*	src/db.sqlite3-wal
+.gitignore:15:__pycache__/	src/loans/__pycache__/inspections.cpython-313.pyc
+No tracked files matched the ignore rules. .env.example is tracked. No excluded artifacts or copy of the local Django key were found among tracked and eligible untracked files.

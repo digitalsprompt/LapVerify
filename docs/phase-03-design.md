@@ -33,3 +33,26 @@ Django's built-in login uses the username and password form and Django's configu
 The LapVerify Staff role and Django's `is_staff` flag serve different purposes. To view the four domain models in admin, an account needs admission to Django admin, the exclusive Staff role and the relevant model view permission. Admin write endpoints are denied. This keeps staff dashboard access separate from Django administration and leaves transactional writes for later services.
 
 The delivered settings are for local development. Production hosting, HTTPS and deployment hardening are outside the Phase 3 verification.
+
+## Phase 5 extension
+
+The model definitions and constraints above remain in use. Operational services now enforce inspection completeness and coordinate the lifecycle beyond allocation.
+
+| Operation | Required loan and laptop state | Actor | Successful loan and laptop state |
+| --- | --- | --- | --- |
+| Collection inspection | Pending collection and Reserved. No earlier inspection or later activity | Active Student owner | Active and On loan |
+| Return inspection | Active and On loan. Complete collection and no return or review | Active Staff | Awaiting return review and Under review |
+| Final review | Awaiting return review and Under review. Two complete inspections and no prior review | Active Staff | Closed and Available or Maintenance |
+| Maintenance clearance | Maintenance laptop with no unfinished loan | Active Staff confirming suitability | Available laptop. Historical loan and review are preserved |
+
+Both inspection forms require a tested condition for each component. The options are tied to fixed component IDs and blank fields have no default selection. The server rejects repeated and unexpected fields and revalidates completeness in the service. Existing notes and observations are optional text fields with no schema-level maximum length. The application retains Django's request limits. Completed inspections have no dashboard edit or delete operation. The read-only admin policy still applies, and direct database access remains outside this protection.
+
+Comparison validates that both complete records belong to the same loan and are of the correct types, then matches items by component ID in the order defined by the model choices. Only a difference in the recorded condition contributes to the changed count. Different observations are shown separately for Staff consideration. Counts convey recorded differences, with no severity score or liability conclusion. An incomplete or inconsistent pair prevents comparison and review.
+
+Staff selects an outcome even when all conditions match. Review notes must contain at least one letter or digit after trimming when any condition changed or the outcome is Maintenance. Text-only observation differences do not trigger that rule. The existing reviewer, review time and closure time record the decision. Maintenance clearance updates the current status and laptop modification timestamp. The schema has no dedicated clearance actor, reason or audit event.
+
+A conditional loan update starts each inspection or review transaction and checks the current loan and laptop states. It acquires the SQLite write transaction before the service validates related records and performs the remaining writes. An invalid snapshot, a constraint conflict or a failed later write rolls the transition back. The unique inspection and item constraints guard duplicate rows. SQLite serializes writers and may reject a competing write with a lock error. The tested two-connection case is narrower than production load or a deployment-scale concurrency guarantee.
+
+## Phase 6 clearance safeguard
+
+A Staff clearance confirmation is scoped to the laptop modification timestamp displayed on its detail page. The single conditional update requires the submitted timestamp to match the current record as well as checking Maintenance status and the absence of an unfinished loan. An intervening update requires a refresh and new confirmation, including when an earlier loan cycle was completed and a later review returned the laptop to Maintenance. The existing timestamp is sufficient for the guard. Historical reviews remain unchanged. [Phase 6 verification](testing/phase-06/testing-record.md)

@@ -80,3 +80,7 @@ Carry these open Phase 3 browser checks into Phase 6.
 ## Phase 3 closeout · 11 December 2026
 
 Phase 3 is ready for commit review on the evidence received. The latest student report is the one documented above. It confirms all eight database checks and the observed 403 logout correction. The saved student automated transcript confirms 33 passing tests. Full manual browser sign-off remains open for P3-S01, P3-S05, P3-S06 and P3-S07. The unidentified admin denial remains an observation without a role-specific result. The repository exclusions were rechecked at closeout.
+
+## Phase 6 verification cross-reference
+
+Codex independently verified the clean-session redirect, logout with CSRF for both denied roles, and all four read-only admin details. The unidentified earlier personal denial remains unattributed. The original student database and browser evidence remains recorded above. Remaining personal checks are pending for the consolidated session. [Independent testing](../phase-06/testing-record.md) · [Final student guide](../phase-06/final-student-verification.md)
