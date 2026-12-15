@@ -6,6 +6,9 @@ venv/
 *.sqlite3
 *.sqlite3-*
 
+# Generated deployment static assets
+/src/staticfiles/
+
 # Local environment files
 .env
 .env.*

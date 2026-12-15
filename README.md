@@ -68,3 +68,7 @@ The student passed all 63 Phase 5 tests. The independent Python 3.13 review pass
 ## Assessment verification
 
 The Phase 7 suite passed 67 tests on Python 3.13.16. The independent quality review and consolidated student guide capture separate evidence. Use the disposable localhost instance for the personal browser session. Public deployment still requires the production transport, host and cookie settings documented in the security review. [Critical review](docs/review/phase-07/critical-code-review.md) · [Security and quality review](docs/review/phase-07/quality-and-security-review.md) · [Student guide](docs/testing/phase-06/final-student-verification.md)
+
+## Hosted assessment deployment
+
+LapVerify has a separate Render settings profile for TLS PostgreSQL on Neon and WhiteNoise static serving. The hosted preparation was verified locally on SQLite and isolated PostgreSQL. Follow the deployment guide to configure the free services, provision fictional accounts and verify the hosted instance. Local development and disposable testing continue to use SQLite. [Render and Neon deployment guide](docs/deployment/render-deployment.md)

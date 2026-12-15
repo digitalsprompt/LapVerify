@@ -16,6 +16,9 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+if os.environ.get('RENDER') == 'true' and os.environ.get('DJANGO_SETTINGS_MODULE') != 'config.settings_render':
+    raise ImproperlyConfigured('Render must use config.settings_render with PostgreSQL.')
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR.parent / '.env')
