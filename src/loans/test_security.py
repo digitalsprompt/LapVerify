@@ -52,8 +52,12 @@ class SecurityTests(TestCase):
                 self.assertRedirects(response, reverse('dashboard'))
                 self.assertRedirects(self.client.get(reverse('login')), reverse('dashboard'))
                 dashboard = self.client.get(reverse('dashboard'))
-                self.assertContains(dashboard, f'<dd class="col-sm-9">{user.username}</dd>', html=True)
-                self.assertContains(dashboard, f'<dd class="col-sm-9">{role}</dd>', html=True)
+                self.assertContains(dashboard, f'<h1>Hello, {user.username}</h1>', html=True)
+                self.assertContains(
+                    dashboard,
+                    f'<p class="role-badge"><span class="visually-hidden">Application role </span>{role}</p>',
+                    html=True,
+                )
 
     def test_incorrect_credentials_show_feedback_and_do_not_authenticate(self):
         response = self.client.post(reverse('login'), {

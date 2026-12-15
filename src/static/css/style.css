@@ -1,4 +1,214 @@
+:root {
+    --lv-ink: #192943;
+    --lv-muted: #53647d;
+    --lv-background: #f4f6fa;
+    --lv-border: #dbe3ef;
+    --lv-accent: #284fba;
+    --lv-accent-hover: #1d3c94;
+    --lv-radius: 0.875rem;
+    --bs-body-color: var(--lv-ink);
+    --bs-link-color-rgb: 40, 79, 186;
+    --bs-link-hover-color-rgb: 29, 60, 148;
+}
+
 body {
-    background-color: #f1f5f9;
-    color: #18283c;
+    background-color: var(--lv-background);
+}
+
+.app-container {
+    max-width: 72rem;
+    padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.site-nav {
+    background-color: #182842;
+    padding-block: 0.75rem;
+}
+
+.site-nav .navbar-brand {
+    font-weight: 750;
+    letter-spacing: -0.035em;
+}
+
+.site-nav .nav-link {
+    color: #e3ebfb;
+}
+
+.site-nav .nav-link:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.page-content {
+    padding-block: clamp(1.5rem, 4vw, 3rem) 3rem;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.dashboard-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    margin-bottom: 1.5rem;
+    border: 1px solid #cfdbf3;
+    border-inline-start: 4px solid var(--lv-accent);
+    border-radius: var(--lv-radius);
+    background-color: #eaf0fc;
+}
+
+.dashboard-heading h1 {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.surface {
+    background-color: #fff;
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    box-shadow: 0 3px 12px rgb(25 41 67 / 5%);
+    overflow-wrap: anywhere;
+}
+
+.surface h2 {
+    margin-bottom: 1rem;
+}
+
+.home-intro {
+    max-width: 46rem;
+    border-top: 4px solid var(--lv-accent);
+    padding: clamp(1.25rem, 5vw, 3rem);
+}
+
+.auth-panel {
+    max-width: 27rem;
+    margin-inline: auto;
+}
+
+.auth-panel h1 {
+    margin-bottom: 1rem;
+}
+
+.surface form > p > label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.auth-panel input:is([type="text"], [type="password"]) {
+    display: block;
+    width: 100%;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid #899bb5;
+    border-radius: var(--bs-border-radius);
+}
+
+.form-control,
+.form-select {
+    border-color: #899bb5;
+}
+
+.errorlist {
+    padding-inline-start: 1.2rem;
+    color: #9b2534;
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--lv-accent);
+    --bs-btn-border-color: var(--lv-accent);
+    --bs-btn-hover-bg: var(--lv-accent-hover);
+    --bs-btn-hover-border-color: var(--lv-accent-hover);
+    --bs-btn-active-bg: var(--lv-accent-hover);
+    --bs-btn-active-border-color: var(--lv-accent-hover);
+}
+
+:focus-visible {
+    outline: 2px solid var(--lv-accent);
+    outline-offset: 3px;
+}
+
+.site-nav :focus-visible {
+    outline-color: #b8ccff;
+}
+
+.role-badge,
+.status-badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background-color: #eaf0fc;
+    color: #27478b;
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
+.role-badge {
+    margin: 0;
+    background-color: #fff;
+}
+
+.status-badge[data-status="AVAILABLE"],
+.status-badge[data-status="CLOSED"] {
+    background-color: #e2f3e9;
+    color: #205738;
+}
+
+.status-badge[data-status="MAINTENANCE"],
+.status-badge[data-status="UNDER_REVIEW"],
+.status-badge[data-status="AWAITING_RETURN_REVIEW"] {
+    background-color: #fff0d2;
+    color: #704807;
+}
+
+.status-badge[data-status="CANCELLED"] {
+    background-color: #e9edf3;
+    color: #46566c;
+}
+
+.table-frame {
+    background-color: #fff;
+    border: 1px solid var(--lv-border);
+    border-radius: var(--lv-radius);
+}
+
+.table-frame .table {
+    --bs-table-color: var(--lv-ink);
+    --bs-table-border-color: var(--lv-border);
+    margin-bottom: 0;
+}
+
+.table-frame .table > :not(caption) > * > * {
+    padding: 0.75rem 1rem;
+}
+
+.table-frame thead th {
+    background-color: #edf2fa;
+    color: #354961;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.table-frame tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.table-frame .table .table-empty {
+    color: var(--lv-muted);
+    padding-block: 1.1rem;
 }

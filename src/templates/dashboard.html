@@ -3,20 +3,17 @@
 {% block title %}Dashboard | LapVerify{% endblock %}
 
 {% block content %}
-    <h1>LapVerify dashboard</h1>
-    <dl class="row">
-        <dt class="col-sm-3">Username</dt>
-        <dd class="col-sm-9">{{ user.get_username }}</dd>
-        <dt class="col-sm-3">Application role</dt>
-        <dd class="col-sm-9">{{ application_role }}</dd>
-    </dl>
+    <header class="dashboard-heading">
+        <h1>Hello, {{ user.get_username }}</h1>
+        <p class="role-badge"><span class="visually-hidden">Application role </span>{{ application_role }}</p>
+    </header>
 
     {% for message in messages %}
         <p class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status">{{ message }}</p>
     {% endfor %}
 
     {% if selected_loan %}
-        <section class="border rounded p-3 mb-4" aria-labelledby="loan-detail">
+        <section class="surface mb-4" aria-labelledby="loan-detail">
             <h2 id="loan-detail" class="h4">Loan {{ selected_loan.pk }}</h2>
             <dl>
                 <dt>Laptop</dt><dd>{{ selected_loan.laptop }}</dd>
@@ -43,7 +40,7 @@
     {% if application_role == 'Staff' %}
         <div class="row g-4 mb-4">
             <section class="col-12 col-lg-6" aria-labelledby="laptop-form">
-                <div class="border rounded p-3 h-100">
+                <div class="surface h-100">
                     {% if selected_laptop %}
                         <h2 id="laptop-form" class="h4">Edit laptop</h2>
                         <p>Current status: {{ selected_laptop.get_status_display }}</p>
@@ -72,7 +69,7 @@
                 </div>
             </section>
             <section class="col-12 col-lg-6" aria-labelledby="allocation-form">
-                <div class="border rounded p-3 h-100">
+                <div class="surface h-100">
                     <h2 id="allocation-form" class="h4">Allocate a loan</h2>
                     <form method="post" action="{% url 'loan_allocate' %}">
                         {% csrf_token %}
@@ -85,7 +82,7 @@
 
         <section class="mb-4" aria-labelledby="inventory">
             <h2 id="inventory" class="h4">Equipment inventory</h2>
-            <div class="table-responsive">
+            <div class="table-responsive table-frame">
                 <table class="table align-middle">
                     <thead><tr><th scope="col">Asset tag</th><th scope="col">Laptop</th><th scope="col">Serial number</th><th scope="col">Status</th></tr></thead>
                     <tbody>
@@ -94,10 +91,10 @@
                                 <td><a href="{% url 'laptop_detail' laptop.pk %}">{{ laptop.asset_tag }}</a></td>
                                 <td>{{ laptop.manufacturer }} {{ laptop.model }}</td>
                                 <td>{{ laptop.serial_number|default_if_none:"—" }}</td>
-                                <td>{{ laptop.get_status_display }}</td>
+                                <td><span class="status-badge" data-status="{{ laptop.status }}">{{ laptop.get_status_display }}</span></td>
                             </tr>
                         {% empty %}
-                            <tr><td colspan="4">No laptops registered.</td></tr>
+                            <tr><td class="table-empty" colspan="4">No laptops registered.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -107,7 +104,7 @@
 
     <section aria-labelledby="loan-records">
         <h2 id="loan-records" class="h4">{% if application_role == 'Staff' %}Loan records{% else %}My loans{% endif %}</h2>
-        <div class="table-responsive">
+        <div class="table-responsive table-frame">
             <table class="table align-middle">
                 <thead>
                     <tr>
@@ -124,7 +121,7 @@
                             <td>{{ loan.laptop }}</td>
                             {% if application_role == 'Staff' %}<td>{{ loan.student.get_username }}</td>{% endif %}
                             <td>{{ loan.expected_return_date }}</td>
-                            <td>{{ loan.get_status_display }}</td>
+                            <td><span class="status-badge" data-status="{{ loan.status }}">{{ loan.get_status_display }}</span></td>
                             {% if application_role == 'Staff' %}
                                 <td>
                                     {% if loan.can_cancel %}
@@ -137,7 +134,7 @@
                             {% endif %}
                         </tr>
                     {% empty %}
-                        <tr><td colspan="{% if application_role == 'Staff' %}6{% else %}4{% endif %}">No loan records.</td></tr>
+                        <tr><td class="table-empty" colspan="{% if application_role == 'Staff' %}6{% else %}4{% endif %}">No loan records.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
