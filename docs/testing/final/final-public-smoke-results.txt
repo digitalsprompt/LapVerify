@@ -1,0 +1,16 @@
+LapVerify public Render smoke | 16 December 2026 | Codex-executed | unauthenticated GET requests
+Public web content and response properties only. The student supplied the Render deployment commit.
+GET https://lapverify.onrender.com/ -> HTTP 200
+PASS redesigned homepage and HSTS max-age=3600.
+GET https://lapverify.onrender.com/static/vendor/bootstrap/bootstrap.min.6032a13145bb.css -> HTTP 200
+PASS hosted vendor/bootstrap/bootstrap.min.css matches the local built file byte for byte.
+GET https://lapverify.onrender.com/static/css/style.ac2846376d56.css -> HTTP 200
+PASS hosted css/style.css matches the local built file byte for byte.
+GET http://lapverify.onrender.com/ -> HTTP 301
+PASS public HTTP redirects to HTTPS.
+GET https://lapverify.onrender.com/login/ -> HTTP 200
+PASS public login form uses a CSRF field and Secure CSRF cookie.
+GET https://lapverify.onrender.com/dashboard/ -> HTTP 302
+PASS anonymous dashboard access redirects to login.
+GET https://lapverify.onrender.com/final-verification-nonexistent/ -> HTTP 404
+PASS the public missing-route response is generic.

@@ -1,6 +1,6 @@
 # LapVerify
 
-LapVerify is the Laptop Equipment Loan and Condition Verification System. It runs locally with Django 5.2 LTS, SQLite, Django templates and locally hosted Bootstrap CSS.
+LapVerify is the Laptop Equipment Loan and Condition Verification System. Staff allocate laptops and review their condition after return. Students record collection condition and can view their own loan history. [Open the hosted assessment demonstration](https://lapverify.onrender.com/)
 
 ## Local setup
 
@@ -65,10 +65,12 @@ Collection takes the loan and laptop to **Active** and **On loan**. Return takes
 
 The student passed all 63 Phase 5 tests. The independent Python 3.13 review passed all 65 tests after adding two regressions. Phase 5 uses the existing schema. Some student browser checks are recorded, and the remaining checks are deferred to the consolidated verification session. [Disposable browser guide](docs/testing/phase-05/manual-verification.md) · [Testing record](docs/testing/phase-05/testing-record.md) · [Automated output](docs/testing/phase-05/P5-automated-results.txt)
 
-## Assessment verification
-
-The Phase 7 suite passed 67 tests on Python 3.13.16. The independent quality review and consolidated student guide capture separate evidence. Use the disposable localhost instance for the personal browser session. Public deployment still requires the production transport, host and cookie settings documented in the security review. [Critical review](docs/review/phase-07/critical-code-review.md) · [Security and quality review](docs/review/phase-07/quality-and-security-review.md) · [Student guide](docs/testing/phase-06/final-student-verification.md)
-
 ## Hosted assessment deployment
 
-LapVerify has a separate Render settings profile for TLS PostgreSQL on Neon and WhiteNoise static serving. The hosted preparation was verified locally on SQLite and isolated PostgreSQL. Follow the deployment guide to configure the free services, provision fictional accounts and verify the hosted instance. Local development and disposable testing continue to use SQLite. [Render and Neon deployment guide](docs/deployment/render-deployment.md)
+LapVerify is a Python 3.13 and Django 5.2 LTS monolith. It uses the Django ORM, server-rendered templates, locally bundled Bootstrap 5 and one dashboard for Staff and Students. The final interface greets signed-in users by username and shows their application role. Local development uses SQLite. On Render Free, HTTPS terminates at the edge, Gunicorn runs Django, WhiteNoise serves versioned static assets, and Neon PostgreSQL stores the demonstration data over TLS. [Architecture and deployment guide](docs/deployment/render-deployment.md)
+
+The student observed revision `2683bf0` on Render and verified that the demonstration history survived redeployment on 16 December 2026. Render Free can delay the first request after inactivity. The web service has an ephemeral filesystem, free-tier quotas, and a single instance. The hosted database holds the persistent records. [Render Free limits](https://render.com/docs/free) · [Final student evidence](docs/testing/final/student-evidence-index.md)
+
+## Assessment verification
+
+The final independent runs passed **71/71 tests on SQLite in 4.662 seconds** and **71/71 on isolated PostgreSQL in 5.302 seconds**. The student separately verified both complete hosted loan workflows, role-specific access, and retained inspection and review history after redeployment. The final evidence records the remaining personal checks and links to the original phase records. [Final testing summary](docs/testing/final/final-testing-summary.md) · [Requirements traceability](docs/testing/final/final-requirements-traceability.md) · [Critical code review](docs/review/phase-07/critical-code-review.md)

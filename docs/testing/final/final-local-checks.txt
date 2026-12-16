@@ -1,0 +1,83 @@
+LapVerify final local configuration | 16 December 2026 | Codex-executed | revision 2683bf0
+Python 3.13.16, SQLite 3.50.4
+$ python -m pip check
+WARNING: The directory '/Users/oluwafemiarokoola/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+No broken requirements found.
+asgiref==3.13.0 (pin matched)
+dj-database-url==3.1.2 (pin matched)
+Django==5.2.20 (pin matched)
+gunicorn==27.0.1 (pin matched)
+psycopg[binary]==3.3.10 (pin matched)
+python-dotenv==1.2.4 (pin matched)
+sqlparse==0.6.1 (pin matched)
+whitenoise==6.12.0 (pin matched)
+psycopg-binary==3.3.10 (matched psycopg)
+$ python -B manage.py check --settings=final_sqlite_settings
+System check identified no issues (0 silenced).
+$ python -B manage.py migrate --noinput --settings=final_sqlite_settings
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, loans, sessions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying loans.0001_initial... OK
+  Applying sessions.0001_initial... OK
+$ python -B manage.py makemigrations --check --dry-run --settings=final_sqlite_settings
+No changes detected
+$ python -B manage.py migrate --check --settings=final_sqlite_settings
+$ python -B manage.py showmigrations loans --settings=final_sqlite_settings
+loans
+ [X] 0001_initial
+$ python -B manage.py collectstatic --noinput --settings=final_static_settings
+
+130 static files copied to '/var/folders/bh/d9510szd35j5htvw_n3x1psc0000gn/T/lapverify-final-local-fj4wh1s7/staticfiles', 390 post-processed.
+PASS fresh hashed static asset css/style.ac2846376d56.css
+PASS fresh hashed static asset vendor/bootstrap/bootstrap.min.6032a13145bb.css
+PASS fresh hashed static asset admin/css/base.96c479cedf7a.css
+PASS fresh manifest contains the revised dashboard stylesheet.
+
+LapVerify final Git and evidence audit | 16 December 2026 | Codex-executed
+HEAD, local origin/main and git ls-remote origin refs/heads/main: 2683bf0faaf76b9eccad0a9539e422db0c4ac233
+Git index is empty.
+.gitignore:13:.env	.env
+.gitignore:14:.env.*	.env.local
+.gitignore:14:.env.*	.env.production
+.gitignore:3:.venv/	.venv/bin/python
+.gitignore:2:venv/	venv/bin/python
+.gitignore:6:*.sqlite3	src/db.sqlite3
+.gitignore:7:*.sqlite3-*	src/db.sqlite3-wal
+.gitignore:7:*.sqlite3-*	src/db.sqlite3-shm
+.gitignore:7:*.sqlite3-*	src/db.sqlite3-journal
+.gitignore:10:/src/staticfiles/	src/staticfiles/staticfiles.json
+.gitignore:18:__pycache__/	src/loans/__pycache__/models.cpython-313.pyc
+No tracked ignored paths or sensitive artifact filenames in tracked or eligible files or reachable Git history.
+Scoped content scan passed for known local secret values, private-key and GitHub-token markers, literal session/CSRF tokens and credential URLs. The only matching connection example targets an invalid fixture host.
+The UI commit preserved every security test method. Both final backends ran the same 71 test IDs.
+Relative file links in the final evidence, README, development log and deployment guide resolve.
+Documentation scope:
+ M README.md
+ M docs/deployment/render-deployment.md
+ M docs/development-log.md
+?? docs/testing/final/final-hosted-profile-results.txt
+?? docs/testing/final/final-local-checks.txt
+?? docs/testing/final/final-postgresql-results.txt
+?? docs/testing/final/final-public-smoke-results.txt
+?? docs/testing/final/final-requirements-traceability.md
+?? docs/testing/final/final-sqlite-results.txt
+?? docs/testing/final/final-testing-summary.md
+?? docs/testing/final/student-evidence-index.md

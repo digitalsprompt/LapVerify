@@ -1,6 +1,6 @@
 # LapVerify on Render Free and Neon Free
 
-The deployment configuration was prepared and verified locally on 15 December 2026. The live Render and Neon services remain to be created manually.
+The configuration was prepared and verified locally on 15 December 2026. The student subsequently deployed LapVerify and verified its demonstration records after redeploying on 16 December. The provisioning steps below document how to set up a fresh demonstration. [Live application](https://lapverify.onrender.com/) · [Final verification](../testing/final/final-testing-summary.md)
 
 ## Architecture and database separation
 
@@ -133,4 +133,4 @@ The initial users have unusable passwords. Django's `changepassword` prompts pri
 | Hosted profile and Gunicorn | The startup sequence ran with real Gunicorn bound to loopback for verification. It served hashed Bootstrap, application and admin CSS, enforced HTTPS redirect and HSTS, rejected an invalid host, issued Secure cookies, required CSRF for logout, preserved private/no-store and returned a generic 404. A second startup retained the existing loan and role configuration |
 | Deployment checks | The five prior diagnostics were absent. Django reported only `security.W005` and `security.W021` for the host-only, non-preloaded HSTS policy |
 
-Real Render startup, Neon connectivity and the live proxy and browser smoke remain pending.
+These were preparation results. The final review records the subsequent live service checks, student-hosted browser observations and post-redeployment persistence. [Final testing summary](../testing/final/final-testing-summary.md)
