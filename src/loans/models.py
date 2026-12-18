@@ -1,7 +1,11 @@
+# Keep inventory, loans and inspection history. Database constraints
+# protect records, and services enforce rules spanning several records.
+
 from django.conf import settings
 from django.db import models
 
 
+# Track availability from reservation to review and clearance.
 class LaptopStatus(models.TextChoices):
     AVAILABLE = 'AVAILABLE', 'Available'
     RESERVED = 'RESERVED', 'Reserved'
@@ -10,6 +14,7 @@ class LaptopStatus(models.TextChoices):
     MAINTENANCE = 'MAINTENANCE', 'Maintenance'
 
 
+# Track the loan from pending collection to closure or cancellation.
 class LoanStatus(models.TextChoices):
     PENDING_COLLECTION = 'PENDING_COLLECTION', 'Pending collection'
     ACTIVE = 'ACTIVE', 'Active'
@@ -45,6 +50,7 @@ class ItemCondition(models.TextChoices):
     NOT_TESTED = 'NOT_TESTED', 'Not tested'
 
 
+# Identify an inventory asset and track its lending availability.
 class Laptop(models.Model):
     asset_tag = models.CharField(max_length=64, unique=True)
     serial_number = models.CharField(max_length=128, blank=True, null=True, unique=True)
@@ -70,6 +76,8 @@ class Laptop(models.Model):
         return f'{self.asset_tag} ({self.manufacturer} {self.model})'
 
 
+# Keep the borrower, asset and decisions for one loan. Protected
+# references retain its history, and only unfinished loans block reuse.
 class Loan(models.Model):
     laptop = models.ForeignKey(Laptop, on_delete=models.PROTECT, related_name='loans')
     student = models.ForeignKey(
@@ -118,6 +126,7 @@ class Loan(models.Model):
         return f'Loan {self.pk} ({self.laptop.asset_tag})'
 
 
+# Keep a loan's collection or return snapshot with inspector and time.
 class Inspection(models.Model):
     loan = models.ForeignKey(Loan, on_delete=models.PROTECT, related_name='inspections')
     inspected_by = models.ForeignKey(
@@ -142,6 +151,10 @@ class Inspection(models.Model):
         return f'{self.get_inspection_type_display()} inspection for loan {self.loan_id}'
 
 
+# Keep one component's condition and observation within its snapshot.
+#
+# Uniqueness prevents duplicate components. Inspection validation requires
+# all five tested components before a snapshot can support a transition.
 class InspectionItem(models.Model):
     inspection = models.ForeignKey(Inspection, on_delete=models.PROTECT, related_name='items')
     component = models.CharField(max_length=24, choices=InspectionComponent)

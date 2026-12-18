@@ -1,4 +1,4 @@
-"""Render settings. Required values come from the process environment."""
+# Configure Render's HTTPS proxy, TLS database and static file serving.
 
 import os
 import re
@@ -7,6 +7,7 @@ import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 
+# Require a non-blank process value and report only the setting name.
 def _required_environment(name):
     value = os.environ.get(name, '')
     if not value.strip():
@@ -14,7 +15,7 @@ def _required_environment(name):
     return value
 
 
-# Read hosted values before the local settings module can load .env.
+# Validate hosted configuration before the shared settings load a local .env.
 _secret_key = _required_environment('DJANGO_SECRET_KEY')
 if len(_secret_key) < 50 or len(set(_secret_key)) < 16 or _secret_key.startswith('django-insecure-'):
     raise ImproperlyConfigured('DJANGO_SECRET_KEY must be a strong, randomly generated key.')
@@ -27,6 +28,7 @@ _database_url = _required_environment('DATABASE_URL')
 try:
     _database = dj_database_url.parse(_database_url, conn_max_age=0)
 except ValueError:
+    # Suppress the parser's exception context to avoid exposing credentials.
     raise ImproperlyConfigured('DATABASE_URL must be a valid PostgreSQL connection URL.') from None
 
 if (
@@ -36,6 +38,8 @@ if (
 ):
     raise ImproperlyConfigured('DATABASE_URL must specify a PostgreSQL TCP host, database, user and password.')
 
+# Require encrypted connections and retain stricter certificate verification
+# when the deployment supplies it.
 _options = _database.setdefault('OPTIONS', {})
 if _options.setdefault('sslmode', 'require') not in ('require', 'verify-ca', 'verify-full'):
     raise ImproperlyConfigured('DATABASE_URL must require TLS with sslmode=require, verify-ca or verify-full.')
@@ -49,11 +53,13 @@ DATABASES = {'default': _database}
 ALLOWED_HOSTS = [_hostname]
 CSRF_TRUSTED_ORIGINS = [f'https://{_hostname}']
 
-# Render terminates HTTPS at its edge and forwards the original scheme.
+# Keep the app behind Render's HTTPS edge. Django trusts the scheme that
+# the edge forwards when enforcing HTTPS redirects and secure cookies.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+# Scope HSTS to the assigned hostname without subdomain or preload directives.
 SECURE_HSTS_SECONDS = 3600
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_HSTS_PRELOAD = False

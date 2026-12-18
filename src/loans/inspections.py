@@ -1,3 +1,5 @@
+# Validate inspection snapshots and compare their recorded conditions.
+
 from dataclasses import dataclass
 
 from .models import InspectionComponent, InspectionItem, InspectionType, ItemCondition
@@ -13,13 +15,14 @@ class InspectionDataError(ValueError):
     """The submitted or stored inspection data is incomplete or invalid."""
 
 
+# Normalise optional text and reject null characters before storage.
 def clean_notes(value):
-    # Inspection notes, observations and review notes are unbounded TextFields.
     if not isinstance(value, str) or '\x00' in value:
         raise InspectionDataError('Enter valid text for notes and observations.')
     return value.strip()
 
 
+# Require one tested condition per component for a complete baseline.
 def completed_items(items):
     """Index a complete checklist by component, rejecting ambiguous records."""
     by_component = {}
@@ -34,6 +37,8 @@ def completed_items(items):
     return by_component
 
 
+# Check the snapshot belongs to this loan and has the requested type.
+# Only the borrower's collection can provide its baseline.
 def saved_items(loan, inspection, inspection_type):
     if (
         inspection is None or inspection.pk is None
@@ -44,6 +49,7 @@ def saved_items(loan, inspection, inspection_type):
     return completed_items(inspection.items.all())
 
 
+# Pair component records and track wording changes separately.
 @dataclass(frozen=True)
 class ComponentComparison:
     component_label: str
@@ -59,6 +65,7 @@ class ComponentComparison:
         return self.collection.observations != self.returned.observations
 
 
+# Summarise recorded condition changes and derive the unchanged count.
 @dataclass(frozen=True)
 class ConditionComparison:
     components: tuple[ComponentComparison, ...]
@@ -72,6 +79,9 @@ class ConditionComparison:
         return len(self.components) - self.changed_count
 
 
+# Compare collection and return conditions using component identifiers.
+# Track condition changes separately from wording differences. Staff use
+# the findings to decide on reuse. The comparison cannot establish liability.
 def compare_conditions(loan, collection, returned):
     before = saved_items(loan, collection, InspectionType.COLLECTION)
     after = saved_items(loan, returned, InspectionType.RETURN)

@@ -1,3 +1,5 @@
+# Verify inventory changes, loan allocation and cancellation safeguards.
+
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
@@ -88,6 +90,7 @@ class ManagementTests(TestCase):
                 self.assertIn(field, response.context['laptop_form'].errors)
         self.assertEqual(Laptop.objects.count(), 1)
 
+    # Preserve the full saved row after a rejected registration.
     def test_rejected_duplicate_registration_preserves_updated_laptop(self):
         register = reverse('laptop_register')
         original = {
@@ -183,6 +186,7 @@ class ManagementTests(TestCase):
         self.assertEqual(self.laptop.status, LaptopStatus.AVAILABLE)
         self.assertEqual(Loan.objects.count(), 1)
 
+    # Undo the earlier laptop reservation when the loan insert fails.
     def test_failed_loan_insert_rolls_back_laptop_claim(self):
         for error in (IntegrityError, OperationalError):
             with self.subTest(error=error), patch('loans.services.Loan.objects.create', side_effect=error):
@@ -231,6 +235,7 @@ class ManagementTests(TestCase):
         self.assertIsNone(loan.closed_at)
         self.assertEqual(self.laptop.status, LaptopStatus.RESERVED)
 
+    # Keep the loan pending and asset reserved after a failed release.
     def test_failed_laptop_release_rolls_back_cancellation(self):
         loan = self.allocate()
         with patch('loans.services.Laptop.objects.filter', side_effect=OperationalError):
@@ -260,6 +265,7 @@ class ManagementTests(TestCase):
         self.assertNotContains(response, 'P4-PRIVATE', status_code=404)
         self.assertEqual(self.client.get(reverse('laptop_detail', args=[self.laptop.pk])).status_code, 403)
 
+    # Reject disallowed actors, methods and missing CSRF tokens.
     def test_protected_operations_require_staff_csrf_and_post(self):
         loan = self.allocate()
         endpoints = (
@@ -290,6 +296,7 @@ class ManagementTests(TestCase):
             cancel_loan(actor=self.student, loan_id=loan.pk)
 
 
+# Exercise competing reservations across independent connections.
 class ConcurrentAllocationTests(TransactionTestCase):
     def test_competing_requests_leave_one_loan_and_one_reserved_laptop(self):
         users = get_user_model().objects
@@ -313,6 +320,7 @@ class ConcurrentAllocationTests(TransactionTestCase):
             finally:
                 connections.close_all()
 
+        # Run both requests against the same asset before checking storage.
         with ThreadPoolExecutor(max_workers=2) as executor:
             first = executor.submit(compete)
             second = executor.submit(compete)

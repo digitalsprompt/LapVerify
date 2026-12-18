@@ -1,9 +1,15 @@
+# Provide read-only domain records in Django administration.
+
 from django.contrib import admin
 
 from .models import Inspection, InspectionItem, Laptop, Loan
 from .permissions import is_lapverify_staff
 
 
+# Allow admitted Staff to inspect history with domain view permission.
+#
+# Disallow writes even for users with Django model write permissions, so
+# ordinary administrative access cannot bypass the lifecycle services.
 class LapVerifyReadOnlyAdmin(admin.ModelAdmin):
     def has_module_permission(self, request):
         return is_lapverify_staff(request.user) and super().has_module_permission(request)

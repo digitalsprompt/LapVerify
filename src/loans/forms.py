@@ -1,3 +1,5 @@
+# Validate inventory and lifecycle inputs received from the dashboard.
+
 from django import forms
 from django.utils import timezone
 from django.utils.datastructures import MultiValueDict
@@ -7,6 +9,7 @@ from .models import Inspection, InspectionComponent, InspectionItem, Laptop, Loa
 from .services import available_laptops, eligible_students
 
 
+# Allow inventory edits while services control lifecycle status.
 class LaptopForm(forms.ModelForm):
     class Meta:
         model = Laptop
@@ -14,9 +17,11 @@ class LaptopForm(forms.ModelForm):
         widgets = dict.fromkeys(fields, forms.TextInput(attrs={'class': 'form-control'}))
 
     def clean_serial_number(self):
+        # Store a missing serial as NULL so the unique field can be left blank.
         return self.cleaned_data['serial_number'] or None
 
 
+# Use the service's eligibility rules for laptop and borrower choices.
 class AllocationForm(forms.Form):
     laptop = forms.ModelChoiceField(
         queryset=None, widget=forms.Select(attrs={'class': 'form-select'}),
@@ -42,6 +47,7 @@ class AllocationForm(forms.Form):
         return value
 
 
+# Reject uploads, unexpected inputs and repeated fields.
 class LifecycleForm(forms.Form):
     def clean(self):
         cleaned = super().clean()
@@ -53,6 +59,7 @@ class LifecycleForm(forms.Form):
         return cleaned
 
 
+# Collect one tested condition and an optional observation per component.
 class InspectionForm(LifecycleForm):
     notes = Inspection._meta.get_field('notes').formfield(
         widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
@@ -85,6 +92,7 @@ class InspectionForm(LifecycleForm):
         ]
 
 
+# Collect the outcome and notes for validation against the return.
 class ReturnReviewForm(LifecycleForm):
     outcome = forms.ChoiceField(
         choices=[('', 'Select outcome'), *ReviewOutcome.choices],
@@ -95,6 +103,7 @@ class ReturnReviewForm(LifecycleForm):
     )
 
 
+# Carry Staff confirmation and the laptop version shown for clearance.
 class MaintenanceClearanceForm(LifecycleForm):
     expected_updated_at = forms.DateTimeField(
         widget=forms.HiddenInput(),
@@ -109,6 +118,8 @@ class MaintenanceClearanceForm(LifecycleForm):
     )
 
     def clean_confirmed(self):
+        # Check the browser's affirmative value before relying on the widget's
+        # Boolean conversion, which also accepts strings such as "no".
         if self.data.get(self.add_prefix('confirmed')) != 'on':
             raise forms.ValidationError(self.fields['confirmed'].error_messages['required'])
         return self.cleaned_data['confirmed']

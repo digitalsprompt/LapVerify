@@ -2,7 +2,7 @@
     <summary>{{ record.get_inspection_type_display }} inspection · {{ record.inspected_at }}</summary>
     {% if record.notes %}<p class="text-break mb-2">{{ record.notes|linebreaksbr }}</p>{% endif %}
     <dl class="row mb-1 mt-2">
-        {% for item in record.items.all %}
+        {% for item in record.items.all %}{# Display the original component records for this snapshot. #}
             <dt class="col-sm-4">{{ item.get_component_display }}</dt>
             <dd class="col-sm-8 text-break">
                 {{ item.get_condition_display }}

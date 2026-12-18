@@ -5,7 +5,7 @@
         <h1>Welcome to LapVerify</h1>
         <p class="lead mb-2">Laptop Equipment Loan and Condition Verification System</p>
         <p class="text-body-secondary">Know the condition. Verify the handover. Protect both parties.</p>
-        {% if user.is_authenticated %}
+        {% if user.is_authenticated %}{# The dashboard checks the application role after sign-in. #}
             <a href="{% url 'dashboard' %}" class="btn btn-primary">Open dashboard</a>
         {% else %}
             <a href="{% url 'login' %}" class="btn btn-primary">Log in</a>

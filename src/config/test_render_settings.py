@@ -1,3 +1,5 @@
+# Verify hosted settings with isolated process environments.
+
 import json
 import os
 from pathlib import Path
@@ -53,6 +55,7 @@ print(json.dumps({
 }))
 """
 
+    # Use a fresh settings import for each process environment.
     def run_settings(self, **overrides):
         return subprocess.run(
             [sys.executable, '-B', '-c', self.summary],
@@ -61,6 +64,7 @@ print(json.dumps({
             capture_output=True, text=True, timeout=15,
         )
 
+    # Check secure defaults and retain stronger database TLS options.
     def test_hosted_profile_requires_tls_and_handles_proxy_https(self):
         result = self.run_settings()
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -82,6 +86,7 @@ print(json.dumps({
         self.assertEqual(json.loads(stronger.stdout)['options']['sslmode'], 'verify-full')
         self.assertEqual(json.loads(stronger.stdout)['options']['channel_binding'], 'require')
 
+    # Require hosted credentials directly from the process environment.
     def test_missing_host_database_or_secret_fails_without_using_dotenv(self):
         for name in ('DJANGO_SECRET_KEY', 'DATABASE_URL', 'RENDER_EXTERNAL_HOSTNAME'):
             with self.subTest(name=name):
@@ -89,6 +94,7 @@ print(json.dumps({
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(f'Set {name} in the hosted environment.', result.stderr)
 
+    # Reject unsafe settings without leaking fixture credentials.
     def test_unsafe_values_are_rejected_without_echoing_the_connection_password(self):
         cases = (
             ({'DJANGO_SECRET_KEY': 'short'}, 'randomly generated key'),

@@ -1,3 +1,5 @@
+# Verify session, role, ownership and read-only administration boundaries.
+
 import re
 from datetime import date
 from io import StringIO
@@ -80,6 +82,7 @@ class SecurityTests(TestCase):
         url = reverse('dashboard')
         self.assertRedirects(self.client.get(url), f'{reverse("login")}?next={url}')
 
+    # Cover the protected detail pages and invalid form render paths.
     @override_settings(DEBUG=False)
     def test_private_dashboard_html_is_not_cacheable(self):
         operations = (
@@ -130,6 +133,7 @@ class SecurityTests(TestCase):
                 self.assertNotContains(response, self.laptop.asset_tag, status_code=403)
                 self.assertTemplateNotUsed(response, 'dashboard.html')
 
+    # Let a signed-in user end their session after a role-based denial.
     def test_denied_users_can_log_out_using_csrf_token_from_error_page(self):
         dashboard = reverse('dashboard')
         logout = reverse('logout')
@@ -212,6 +216,7 @@ class SecurityTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.url.startswith(reverse('admin:login')))
 
+    # Admit Staff with admin access and reject direct domain writes.
     def test_staff_admin_domain_access_is_read_only(self):
         self.staff.is_staff = True
         self.staff.save(update_fields=['is_staff'])

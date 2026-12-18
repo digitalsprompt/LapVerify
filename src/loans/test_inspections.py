@@ -1,3 +1,5 @@
+# Verify inspection integrity, review decisions and clearance behaviour.
+
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from unittest.mock import patch
@@ -155,10 +157,12 @@ class InspectionLifecycleTests(TestCase):
         self.assertEqual(list(self.loan.inspections.all()), [legacy])
         self.assert_status(LoanStatus.PENDING_COLLECTION, LaptopStatus.RESERVED)
 
+    # Undo the transition, snapshot and items after a partial write.
     def test_inspection_item_write_failure_rolls_back_collection_and_return(self):
         real_bulk_create = InspectionItem.objects.bulk_create
 
         def fail_after_insert(records):
+            # Insert real rows so rollback is tested after data has changed.
             real_bulk_create(records)
             raise IntegrityError('simulated later write failure')
 
@@ -220,6 +224,7 @@ class InspectionLifecycleTests(TestCase):
         self.assertIsNone(self.loan.returned_at)
         self.assertEqual(self.loan.inspections.count(), 1)
 
+    # Keep matching stable when item order and wording differ.
     def test_comparison_matches_components_and_distinguishes_text_from_condition(self):
         before = checklist(BODY_HINGES=ItemCondition.MINOR_DAMAGE)
         collection = self.collect(before)
@@ -331,6 +336,7 @@ class InspectionLifecycleTests(TestCase):
         self.assertContains(history, 'Replace charger before reissue.')
         self.assertContains(history, 'Maintenance')
 
+    # Keep invalid or failed reviews from committing a closure.
     def test_review_rejects_unknown_outcomes_requires_maintenance_notes_and_rolls_back(self):
         self.collect()
         self.return_laptop()
@@ -367,6 +373,7 @@ class InspectionLifecycleTests(TestCase):
         unused.refresh_from_db()
         self.assertEqual(unused.status, LaptopStatus.MAINTENANCE)
 
+    # Reject the raw checkbox value that previously passed coercion.
     def test_clearance_rejects_a_nonaffirmative_checkbox_value(self):
         self.collect()
         self.return_laptop()
@@ -384,6 +391,7 @@ class InspectionLifecycleTests(TestCase):
         self.assertContains(response, 'Confirm that the laptop is suitable for reuse.')
         self.assertEqual(self.loan.review_outcome, ReviewOutcome.MAINTENANCE)
 
+    # Reject an earlier form after a new loan ends in Maintenance.
     def test_stale_clearance_cannot_release_a_later_maintenance_decision(self):
         self.collect()
         self.return_laptop()
@@ -394,6 +402,7 @@ class InspectionLifecycleTests(TestCase):
         first_form = self.client.get(detail).context['clearance_form'].initial | {'confirmed': 'on'}
         self.assertContains(self.client.post(clearance, first_form, follow=True), 'Maintenance cleared.')
 
+        # Arrange a second decision with the same status and a newer version.
         second_loan = allocate_loan(
             actor=self.staff, laptop_id=self.laptop.pk, student_id=self.owner.pk,
             expected_return_date=timezone.localdate(),
@@ -405,8 +414,10 @@ class InspectionLifecycleTests(TestCase):
             outcome=ReviewOutcome.MAINTENANCE, notes='New maintenance decision.',
         )
 
+        # Act on the earlier form before obtaining a fresh confirmation.
         replay = self.client.post(clearance, first_form, follow=True)
 
+        # Assert that only the fresh form can release the laptop.
         self.laptop.refresh_from_db()
         self.assertEqual(self.laptop.status, LaptopStatus.MAINTENANCE)
         self.assertContains(replay, 'Refresh the laptop details and confirm again.')
@@ -444,6 +455,7 @@ class InspectionLifecycleTests(TestCase):
         self.assertEqual(list(collection.items.order_by('pk').values()), before)
         self.assert_status(LoanStatus.ACTIVE, LaptopStatus.ON_LOAN)
 
+    # Leave the pending loan intact after rejected requests.
     def test_lifecycle_endpoints_enforce_roles_ownership_methods_and_csrf(self):
         endpoints = (
             (self.route('loan_collect'), self.owner, self.staff),
@@ -479,6 +491,7 @@ class InspectionLifecycleTests(TestCase):
             )
 
 
+# Exercise competing submissions against one committed reservation.
 class ConcurrentInspectionTests(TransactionTestCase):
     def test_competing_collections_leave_one_complete_record(self):
         users = get_user_model().objects

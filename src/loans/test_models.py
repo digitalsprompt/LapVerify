@@ -1,3 +1,5 @@
+# Verify the schema constraints independently of dashboard services.
+
 from datetime import date
 
 from django.contrib.auth import get_user_model
@@ -79,6 +81,7 @@ class DomainModelTests(TestCase):
                     asset_tag='TEST-004', serial_number=serial, manufacturer='Example', model='Two',
                 )
 
+    # Check partial uniqueness for every unfinished loan state.
     def test_each_unfinished_status_blocks_a_second_unfinished_loan(self):
         for status in (LoanStatus.PENDING_COLLECTION, LoanStatus.ACTIVE,
                        LoanStatus.AWAITING_RETURN_REVIEW):
@@ -126,6 +129,7 @@ class DomainModelTests(TestCase):
                 with self.assertRaises(IntegrityError), transaction.atomic():
                     type(obj).objects.filter(pk=obj.pk).update(**{field: 'INVALID'})
 
+    # Preserve referenced assets, people and inspection history.
     def test_referenced_records_are_protected_from_deletion(self):
         for obj in (self.laptop, self.loan, self.collection, self.student, self.operator, self.reviewer):
             with self.subTest(model=type(obj).__name__), self.assertRaises(ProtectedError):

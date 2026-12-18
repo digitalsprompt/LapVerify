@@ -1,3 +1,5 @@
+# Verify the public homepage content and its bundled stylesheet link.
+
 from django.test import TestCase
 from django.templatetags.static import static
 from django.urls import reverse

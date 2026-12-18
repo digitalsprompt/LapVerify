@@ -1,3 +1,6 @@
+# Check role and state before changing a loan. Use transactions to keep
+# related writes together and conditional updates to check current state.
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, OperationalError, transaction
@@ -9,6 +12,7 @@ from .models import Inspection, InspectionItem, InspectionType, Laptop, LaptopSt
 from .permissions import STAFF_ROLE, STUDENT_ROLE, get_application_role, is_lapverify_staff
 
 
+# Keep these states aligned with the partial unique constraint on Loan.
 UNFINISHED_STATUSES = (
     LoanStatus.PENDING_COLLECTION,
     LoanStatus.ACTIVE,
@@ -26,6 +30,7 @@ def eligible_students():
     ).exclude(groups__name=STAFF_ROLE)
 
 
+# Find available assets with no unfinished loan.
 def available_laptops():
     unfinished = Loan.objects.filter(laptop_id=OuterRef('pk'), status__in=UNFINISHED_STATUSES)
     return Laptop.objects.filter(status=LaptopStatus.AVAILABLE).filter(~Exists(unfinished))
@@ -41,6 +46,7 @@ def unreviewed_loans():
     )
 
 
+# Find reservations that can still be cancelled or collected.
 def cancellable_loans():
     return unreviewed_loans().filter(
         status=LoanStatus.PENDING_COLLECTION,
@@ -79,6 +85,8 @@ def maintenance_laptops():
     )
 
 
+# Reserve an available laptop and create a pending loan for an eligible
+# student. Record the Staff actor who authorised the allocation.
 def allocate_loan(*, actor, laptop_id, student_id, expected_return_date):
     if not is_lapverify_staff(actor):
         raise PermissionDenied
@@ -86,8 +94,11 @@ def allocate_loan(*, actor, laptop_id, student_id, expected_return_date):
         raise LoanOperationError('Enter an expected return date of today or later.')
 
     try:
+        # Reserve the laptop and create the loan in one transaction.
         with transaction.atomic():
-            # Claim the laptop with the first statement inside the transaction.
+            # Claim the asset before inserting the loan. A competing request
+            # must still match availability, and a failed insert rolls back
+            # the reservation.
             claimed = available_laptops().filter(pk=laptop_id).update(
                 status=LaptopStatus.RESERVED, updated_at=timezone.now(),
             )
@@ -109,11 +120,13 @@ def allocate_loan(*, actor, laptop_id, student_id, expected_return_date):
         raise LoanOperationError('The database could not complete the allocation. Try again.') from error
 
 
+# Release the reserved laptop and keep the cancelled loan in history.
 def cancel_loan(*, actor, loan_id):
     if not is_lapverify_staff(actor):
         raise PermissionDenied
 
     try:
+        # If releasing the laptop fails, roll back the cancellation.
         with transaction.atomic():
             cancelled = cancellable_loans().filter(pk=loan_id).update(
                 status=LoanStatus.CANCELLED, closed_at=timezone.now(),
@@ -135,6 +148,7 @@ def cancel_loan(*, actor, loan_id):
         raise LoanOperationError('The database could not complete the cancellation. Try again.') from error
 
 
+# Write a snapshot and its items in the caller's transaction.
 def _record_inspection(loan, actor, inspection_type, items, notes):
     inspection = Inspection.objects.create(
         loan=loan, inspected_by=actor, inspection_type=inspection_type, notes=notes,
@@ -157,6 +171,8 @@ def _set_laptop_status(laptop_id, current, target, timestamp):
         raise LoanOperationError('The laptop state has changed. Refresh and try again.')
 
 
+# Record the borrower's complete checklist, activate the loan and mark the
+# laptop as on loan. A failed collection leaves the reservation intact.
 def submit_collection(*, actor, loan_id, items, notes=''):
     if get_application_role(actor) != STUDENT_ROLE:
         raise PermissionDenied
@@ -169,7 +185,8 @@ def submit_collection(*, actor, loan_id, items, notes=''):
         notes = clean_notes(notes)
         with transaction.atomic():
             now = timezone.now()
-            # Claim the transition before reading or creating related records.
+            # Claim the pending loan before writing the snapshot so a second
+            # collection or a competing cancellation cannot reuse that state.
             claimed = cancellable_loans().filter(pk=loan_id, student_id=actor.pk).update(
                 status=LoanStatus.ACTIVE, collected_at=now,
             )
@@ -185,6 +202,8 @@ def submit_collection(*, actor, loan_id, items, notes=''):
         raise LoanOperationError('The database could not record the collection. Refresh and try again.') from error
 
 
+# Record the Staff return against a complete collection checklist and
+# hold the laptop for final review.
 def submit_return(*, actor, loan_id, items, notes=''):
     if not is_lapverify_staff(actor):
         raise PermissionDenied
@@ -213,6 +232,8 @@ def submit_return(*, actor, loan_id, items, notes=''):
         raise LoanOperationError('The database could not record the return. Refresh and try again.') from error
 
 
+# Close the loan after Staff review both snapshots. Require notes if
+# a condition changed or the laptop needs maintenance.
 def review_return(*, actor, loan_id, outcome, notes=''):
     if not is_lapverify_staff(actor):
         raise PermissionDenied
@@ -249,6 +270,8 @@ def review_return(*, actor, loan_id, outcome, notes=''):
         raise LoanOperationError('The database could not close the loan. Refresh and try again.') from error
 
 
+# Restore availability after Staff confirm suitability for the
+# displayed laptop version. Keep the original loan review in history.
 def clear_maintenance(*, actor, laptop_id, confirmed, expected_updated_at):
     if not is_lapverify_staff(actor):
         raise PermissionDenied
@@ -256,6 +279,8 @@ def clear_maintenance(*, actor, laptop_id, confirmed, expected_updated_at):
         raise LoanOperationError('Confirm that the laptop is suitable for reuse.')
 
     try:
+        # Match eligibility and freshness in one write, including after a
+        # later maintenance decision returns the laptop to the same status.
         cleared = maintenance_laptops().filter(pk=laptop_id, updated_at=expected_updated_at).update(
             status=LaptopStatus.AVAILABLE, updated_at=timezone.now(),
         )

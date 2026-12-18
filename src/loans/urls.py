@@ -1,3 +1,5 @@
+# Route sign-in, scoped dashboard reads and explicit lifecycle actions.
+
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
@@ -16,6 +18,7 @@ urlpatterns = [
     path('dashboard/loans/allocate/', views.create_allocation, name='loan_allocate'),
     path('dashboard/loans/<int:loan_id>/', views.dashboard, name='loan_detail'),
     path('dashboard/loans/<int:loan_id>/cancel/', views.cancel_allocation, name='loan_cancel'),
+    # The route fixes the inspection type and therefore the required role.
     path('dashboard/loans/<int:loan_id>/collect/', views.record_inspection, {
         'inspection_type': InspectionType.COLLECTION,
     }, name='loan_collect'),

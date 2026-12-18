@@ -12,7 +12,7 @@
         <p class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status">{{ message }}</p>
     {% endfor %}
 
-    {% if selected_loan %}
+    {% if selected_loan %}{# The view has already scoped the selected loan to the current user. #}
         <section class="surface mb-4" aria-labelledby="loan-detail">
             <h2 id="loan-detail" class="h4">Loan {{ selected_loan.pk }}</h2>
             <dl>
@@ -37,7 +37,7 @@
         </section>
     {% endif %}
 
-    {% if application_role == 'Staff' %}
+    {% if application_role == 'Staff' %}{# Staff inventory and allocation controls. The POST views enforce the role. #}
         <div class="row g-4 mb-4">
             <section class="col-12 col-lg-6" aria-labelledby="laptop-form">
                 <div class="surface h-100">
@@ -55,7 +55,7 @@
                                 {% if selected_laptop %}Save laptop details{% else %}Register laptop{% endif %}
                             </button>
                         </form>
-                        {% if clearance_form %}
+                        {% if clearance_form %}{# The view supplies clearance for an eligible laptop version. #}
                             <form class="border-top mt-3 pt-3" method="post" action="{% url 'laptop_clear_maintenance' selected_laptop.pk %}">
                                 {% csrf_token %}
                                 {{ clearance_form.expected_updated_at }}
@@ -124,7 +124,7 @@
                             <td><span class="status-badge" data-status="{{ loan.status }}">{{ loan.get_status_display }}</span></td>
                             {% if application_role == 'Staff' %}
                                 <td>
-                                    {% if loan.can_cancel %}
+                                    {% if loan.can_cancel %}{# Use the service's cancellation predicate supplied by the view. #}
                                         <form method="post" action="{% url 'loan_cancel' loan.pk %}">
                                             {% csrf_token %}
                                             <button class="btn btn-outline-danger btn-sm" type="submit">Cancel loan</button>

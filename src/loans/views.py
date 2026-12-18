@@ -1,3 +1,6 @@
+# Serve role-specific dashboard pages. Writes require POST and CSRF.
+# Lifecycle services recheck the actor and the state before writing.
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
@@ -27,11 +30,12 @@ from .services import (
 )
 
 
+# Send successful sign-ins to the application dashboard.
 class DashboardLoginView(LoginView):
     redirect_authenticated_user = True
 
     def get_redirect_url(self):
-        # Use the dashboard as the signed-in destination.
+        # Use the configured dashboard for every sign-in destination.
         return ''
 
 
@@ -39,6 +43,8 @@ def home(request):
     return render(request, 'home.html')
 
 
+# Scope the query before lookup so a foreign loan returns the same 404
+# as a missing loan.
 def loan_for_actor(request, role, loan_id):
     loans = Loan.objects.select_related('laptop', 'student')
     if role != STAFF_ROLE:
@@ -49,6 +55,8 @@ def loan_for_actor(request, role, loan_id):
     return loan
 
 
+# Load the snapshots with their items and show forms allowed by the
+# loan state. Reuse a bound form to display its validation errors.
 def inspection_context(loan, role, *, inspection_form=None, review_form=None):
     inspections = {record.inspection_type: record for record in loan.inspections.prefetch_related('items')}
     collection = inspections.get(InspectionType.COLLECTION)
@@ -78,6 +86,7 @@ def inspection_context(loan, role, *, inspection_form=None, review_form=None):
     return context
 
 
+# Include validation-error renders in the dashboard's private, no-store policy.
 @never_cache
 def render_dashboard(
     request, role, *, laptop=None, laptop_form=None, loan=None, allocation_form=None,
@@ -108,6 +117,7 @@ def render_dashboard(
     return render(request, 'dashboard.html', {**context, 'loans': loans})
 
 
+# Show scoped loan history and reserve inventory detail for Staff.
 @login_required
 @require_safe
 def dashboard(request, laptop_id=None, loan_id=None):
@@ -123,6 +133,7 @@ def dashboard(request, laptop_id=None, loan_id=None):
     return render_dashboard(request, role, laptop=laptop, loan=loan)
 
 
+# Register a laptop or update its inventory details as Staff.
 @login_required
 @require_POST
 def save_laptop(request, laptop_id=None):
@@ -136,7 +147,8 @@ def save_laptop(request, laptop_id=None):
             if laptop is None:
                 form.save()
             else:
-                # A stale edit must not overwrite a concurrent status change.
+                # Restrict the write to inventory fields and the version stamp
+                # so an open edit cannot overwrite a newer lifecycle status.
                 form.save(commit=False).save(update_fields=(*LaptopForm.Meta.fields, 'updated_at'))
         except IntegrityError:
             form.add_error(None, 'The asset tag or serial number conflicts with an existing laptop.')
@@ -185,6 +197,7 @@ def cancel_allocation(request, loan_id):
     return redirect('dashboard')
 
 
+# The route sets the inspection type, which determines the required role.
 @login_required
 @require_POST
 def record_inspection(request, loan_id, inspection_type):

@@ -7,7 +7,7 @@
 {% if return_unavailable %}
     <p class="alert alert-warning">Return inspection requires a complete, valid collection record.</p>
 {% endif %}
-{% if inspection_form %}
+{% if inspection_form %}{# The view chooses collection or return from the actor's role and loan state. #}
     <form class="mb-4" method="post" action="{% url inspection_action selected_loan.pk %}">
         {% csrf_token %}
         <h3 class="h5">{% if inspection_action == 'loan_collect' %}Collection{% else %}Return{% endif %} inspection</h3>
@@ -39,7 +39,7 @@
     </form>
 {% endif %}
 
-{% if comparison_unavailable %}
+{% if comparison_unavailable %}{# Inconsistent snapshots cannot support comparison or final review. #}
     <p class="alert alert-warning">Comparison is unavailable because the inspection records are incomplete or inconsistent.</p>
 {% elif comparison %}
     <section class="mb-4" aria-labelledby="condition-comparison">
@@ -77,7 +77,7 @@
                             </td>
                             <td>
                                 {% if row.changed %}<strong>Condition changed</strong>{% else %}Condition unchanged{% endif %}
-                                {% if row.observations_changed %}
+                                {% if row.observations_changed %}{# Wording differences are separate from condition changes. #}
                                     <div class="small">Observations differ. Consider the wording during review.</div>
                                 {% endif %}
                             </td>
@@ -90,7 +90,7 @@
     </section>
 {% endif %}
 
-{% if review_form %}
+{% if review_form %}{# Show the Staff decision form only for an eligible loan with a valid comparison. #}
     <form class="mb-4" method="post" action="{% url 'loan_review' selected_loan.pk %}">
         {% csrf_token %}
         <h3 class="h5">Final return review</h3>
@@ -100,7 +100,7 @@
     </form>
 {% endif %}
 
-{% if selected_loan.reviewed_at %}
+{% if selected_loan.reviewed_at %}{# Keep the recorded decision visible after the laptop's status changes. #}
     <section class="mb-4" aria-labelledby="final-review">
         <h3 id="final-review" class="h5">Final review</h3>
         <dl class="mb-2">

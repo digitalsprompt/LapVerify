@@ -7,7 +7,7 @@
         <h1>Log in</h1>
         <form method="post" action="{% url 'login' %}">
             {% csrf_token %}
-            {{ form.as_p }}
+            {{ form.as_p }}{# Render Django's authentication errors alongside the login fields. #}
             <button type="submit" class="btn btn-primary">Log in</button>
         </form>
     </section>
