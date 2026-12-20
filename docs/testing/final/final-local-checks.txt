@@ -1,7 +1,9 @@
+Privacy redaction for submission: local account names and machine-specific private paths are replaced with placeholders. Recorded results and timings are preserved.
+
 LapVerify final local configuration | 16 December 2026 | Codex-executed | revision 2683bf0
 Python 3.13.16, SQLite 3.50.4
 $ python -m pip check
-WARNING: The directory '/Users/oluwafemiarokoola/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<local-home>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 No broken requirements found.
 asgiref==3.13.0 (pin matched)
 dj-database-url==3.1.2 (pin matched)
@@ -45,7 +47,7 @@ loans
  [X] 0001_initial
 $ python -B manage.py collectstatic --noinput --settings=final_static_settings
 
-130 static files copied to '/var/folders/bh/d9510szd35j5htvw_n3x1psc0000gn/T/lapverify-final-local-fj4wh1s7/staticfiles', 390 post-processed.
+130 static files copied to '<temporary-directory>/lapverify-final-local-fj4wh1s7/staticfiles', 390 post-processed.
 PASS fresh hashed static asset css/style.ac2846376d56.css
 PASS fresh hashed static asset vendor/bootstrap/bootstrap.min.6032a13145bb.css
 PASS fresh hashed static asset admin/css/base.96c479cedf7a.css

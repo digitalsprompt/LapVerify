@@ -4,6 +4,8 @@ LapVerify is the Laptop Equipment Loan and Condition Verification System. Staff 
 
 ## Local setup
 
+Use the extracted `LapVerify` directory as the project root. The local setup uses `config.settings` and SQLite, and needs no Render account or Neon database connection. Start in a fresh terminal without hosted environment settings.
+
 Use the latest Python **3.13.x** release for LapVerify. Phase 2 was verified using Python 3.13.16 and Django 5.2.20 in `.venv/`. All seven automated tests passed, Django reported zero issues, and the database had no pending migrations. The earlier Python 3.15.2 output is retained for comparison. [Python 3.13 retest](docs/testing/phase-02/P2-T07-python313-retest.txt) · [Django 5.2 compatibility](https://docs.djangoproject.com/en/5.2/releases/5.2/#python-compatibility)
 
 On macOS, install the latest available Python 3.13 macOS package from Python.org, then open a new terminal. If the installer did not put `python3.13` on PATH, use `/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13` in its place below. [Python releases for macOS](https://www.python.org/downloads/macos/)
@@ -34,18 +36,43 @@ PY
 fi
 ```
 
-Keep `DJANGO_DEBUG=true` for local development so Django's development server can serve the static files. Apply the migrations, run the checks and start the server.
+Keep `DJANGO_DEBUG=true` for local development so Django's development server can serve the static files. Apply the migrations, configure the application roles and run the checks and tests.
 
 ```sh
 cd src
-python manage.py migrate
-python manage.py configure_roles
-python manage.py check
-python manage.py test -v 2
-python manage.py runserver
+python manage.py migrate --settings=config.settings
+python manage.py configure_roles --settings=config.settings
+python manage.py check --settings=config.settings
+python manage.py test --settings=config.settings -v 2
 ```
 
-Open the public homepage at `http://127.0.0.1:8000/`. The login page is at `/login/` and the protected dashboard is at `/dashboard/`. Configure roles after migration. The command sets Phase 3 permissions on the Student and Staff groups and keeps existing memberships.
+### Create local demonstration accounts
+
+On a fresh SQLite database, run the following once from `src` with `.venv` active. Choose two distinct passwords when prompted. They are entered privately and Django stores their hashes.
+
+```sh
+python manage.py shell --settings=config.settings -c '
+from getpass import getpass
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+
+users = get_user_model().objects
+student = users.create_user(username="demo_student", password=getpass("Student password: "))
+student.groups.add(Group.objects.get(name="Student"))
+staff = users.create_user(username="demo_staff", password=getpass("Staff password: "), is_staff=True)
+staff.groups.add(Group.objects.get(name="Staff"))
+'
+```
+
+The Staff account can view the read-only domain records in Django admin. Its Staff group gives it access to the operational dashboard. Start the local server from `src`.
+
+```sh
+python manage.py runserver --settings=config.settings
+```
+
+Open the public homepage at `http://127.0.0.1:8000/`. The login page is at `/login/` and the protected dashboard is at `/dashboard/`. Sign in as `demo_staff` to register and allocate a fictional laptop to `demo_student`, then sign in as the Student to begin collection. Use the Staff account again for return and review. The admin page is at `/admin/`.
+
+The application role command configures Student and Staff group permissions and keeps existing memberships.
 
 The final Phase 3 run passed 33 tests. The remaining Phase 3 browser checks carry into Phase 6. [Phase 3 design](docs/phase-03-design.md) · [Student verification guide](docs/testing/phase-03/manual-verification.md) · [Phase 3 testing record](docs/testing/phase-03/testing-record.md) · [Phase 2 testing record](docs/testing/phase-02/testing-record.md)
 

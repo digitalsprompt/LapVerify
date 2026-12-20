@@ -1,3 +1,5 @@
+Privacy redaction for submission: local account names and machine-specific private paths are replaced with placeholders. Recorded results and timings are preserved.
+
 LapVerify Phase 7 quality review and retest — 14 December 2026
 Application commands use Python 3.13.16 in .venv and run from src unless noted.
 
@@ -148,7 +150,7 @@ test_private_dashboard_html_is_not_cacheable (loans.test_security.SecurityTests.
 FAIL: test_private_dashboard_html_is_not_cacheable (loans.test_security.SecurityTests.test_private_dashboard_html_is_not_cacheable) (method='get', url='/dashboard/')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/oluwafemiarokoola/LapVerify/src/loans/test_security.py", line 93, in test_private_dashboard_html_is_not_cacheable
+  File "<local-home>/LapVerify/src/loans/test_security.py", line 93, in test_private_dashboard_html_is_not_cacheable
     self.assertIn('no-store', directives)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 'no-store' not found in {''}
@@ -157,7 +159,7 @@ AssertionError: 'no-store' not found in {''}
 FAIL: test_private_dashboard_html_is_not_cacheable (loans.test_security.SecurityTests.test_private_dashboard_html_is_not_cacheable) (method='get', url='/dashboard/loans/1/')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/oluwafemiarokoola/LapVerify/src/loans/test_security.py", line 93, in test_private_dashboard_html_is_not_cacheable
+  File "<local-home>/LapVerify/src/loans/test_security.py", line 93, in test_private_dashboard_html_is_not_cacheable
     self.assertIn('no-store', directives)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 'no-store' not found in {''}
@@ -166,7 +168,7 @@ AssertionError: 'no-store' not found in {''}
 FAIL: test_private_dashboard_html_is_not_cacheable (loans.test_security.SecurityTests.test_private_dashboard_html_is_not_cacheable) (method='get', url='/dashboard/laptops/1/')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/oluwafemiarokoola/LapVerify/src/loans/test_security.py", line 93, in test_private_dashboard_html_is_not_cacheable
+  File "<local-home>/LapVerify/src/loans/test_security.py", line 93, in test_private_dashboard_html_is_not_cacheable
     self.assertIn('no-store', directives)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 'no-store' not found in {''}
@@ -175,7 +177,7 @@ AssertionError: 'no-store' not found in {''}
 FAIL: test_private_dashboard_html_is_not_cacheable (loans.test_security.SecurityTests.test_private_dashboard_html_is_not_cacheable) (method='post', url='/dashboard/loans/allocate/')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/oluwafemiarokoola/LapVerify/src/loans/test_security.py", line 93, in test_private_dashboard_html_is_not_cacheable
+  File "<local-home>/LapVerify/src/loans/test_security.py", line 93, in test_private_dashboard_html_is_not_cacheable
     self.assertIn('no-store', directives)
     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 'no-store' not found in {''}

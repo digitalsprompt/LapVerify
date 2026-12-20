@@ -1,6 +1,8 @@
+Privacy redaction for submission: local account names and machine-specific private paths are replaced with placeholders. Recorded results and timings are preserved.
+
 LapVerify final hosted-profile build and startup | 16 December 2026 | Codex-executed | revision 2683bf0
 Uses a fresh TLS PostgreSQL 17 loopback cluster with generated credentials and an isolated fixture.
-The files belonging to this database system will be owned by user "oluwafemiarokoola".
+The files belonging to this database system will be owned by user "<local-account>".
 This user must also own the server process.
 
 The database cluster will be initialized with locale "C".
@@ -8,7 +10,7 @@ The default text search configuration will be set to "english".
 
 Data page checksums are disabled.
 
-creating directory /var/folders/bh/d9510szd35j5htvw_n3x1psc0000gn/T/lapverify-render-db-gzs8_tgc/pgdata ... ok
+creating directory <temporary-directory>/lapverify-render-db-gzs8_tgc/pgdata ... ok
 creating subdirectories ... ok
 selecting dynamic shared memory implementation ... posix
 selecting default "max_connections" ... 100
@@ -21,7 +23,7 @@ syncing data to disk ... ok
 
 Success. You can now start the database server using:
 
-    /tmp/lapverify-postgres17/celerp_postgres/pginstall/bin/pg_ctl -D /var/folders/bh/d9510szd35j5htvw_n3x1psc0000gn/T/lapverify-render-db-gzs8_tgc/pgdata -l logfile start
+    /tmp/lapverify-postgres17/celerp_postgres/pginstall/bin/pg_ctl -D <temporary-directory>/lapverify-render-db-gzs8_tgc/pgdata -l logfile start
 
 PASS isolated PostgreSQL 170010, TLS TLSv1.3, read committed.
 $ bash scripts/render-build.sh (installed pins, no registry access)
@@ -35,7 +37,7 @@ Requirement already satisfied: sqlparse==0.6.1 in ./.venv/lib/python3.13/site-pa
 Requirement already satisfied: whitenoise==6.12.0 in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 8)) (6.12.0)
 Requirement already satisfied: psycopg-binary==3.3.10 in ./.venv/lib/python3.13/site-packages (from psycopg[binary]==3.3.10->-r requirements.txt (line 5)) (3.3.10)
 
-0 static files copied to '/Users/oluwafemiarokoola/LapVerify/src/staticfiles', 130 unmodified, 362 post-processed.
+0 static files copied to '<local-home>/LapVerify/src/staticfiles', 130 unmodified, 362 post-processed.
 $ python manage.py check --deploy (hosted profile)
 System check identified some issues:
 
@@ -82,7 +84,7 @@ Configured LapVerify Student and Staff groups.
 [2026-12-16 14:37:15 +0000] [4735] [INFO] Listening at: http://127.0.0.1:56061 (4735)
 [2026-12-16 14:37:15 +0000] [4735] [INFO] Using worker: gthread
 [2026-12-16 14:37:15 +0000] [4748] [INFO] Booting worker with pid: 4748
-[2026-12-16 14:37:15 +0000] [4735] [INFO] Control socket listening at /Users/oluwafemiarokoola/.gunicorn/gunicorn.ctl
+[2026-12-16 14:37:15 +0000] [4735] [INFO] Control socket listening at <local-home>/.gunicorn/gunicorn.ctl
 [2026-12-16 14:37:16 +0000] [4735] [INFO] Handling signal: term
 [2026-12-16 14:37:16 +0000] [4748] [INFO] Worker exiting (pid: 4748)
 [2026-12-16 14:37:16 +0000] [4735] [INFO] Shutting down: Master
@@ -96,7 +98,7 @@ Configured LapVerify Student and Staff groups.
 [2026-12-16 14:37:17 +0000] [4763] [INFO] Listening at: http://127.0.0.1:56061 (4763)
 [2026-12-16 14:37:17 +0000] [4763] [INFO] Using worker: gthread
 [2026-12-16 14:37:17 +0000] [4772] [INFO] Booting worker with pid: 4772
-[2026-12-16 14:37:17 +0000] [4763] [INFO] Control socket listening at /Users/oluwafemiarokoola/.gunicorn/gunicorn.ctl
+[2026-12-16 14:37:17 +0000] [4763] [INFO] Control socket listening at <local-home>/.gunicorn/gunicorn.ctl
 [2026-12-16 14:37:17 +0000] [4763] [INFO] Handling signal: term
 [2026-12-16 14:37:17 +0000] [4772] [INFO] Worker exiting (pid: 4772)
 [2026-12-16 14:37:17 +0000] [4763] [INFO] Shutting down: Master
